@@ -1,5 +1,3 @@
-![MMSkillGate: text and image evidence flows through joint review into a report and a content-integrity snapshot.](docs/assets/banner.png)
-
 # MMSkillGate
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
@@ -9,6 +7,8 @@
 **Read the text. See the image. Verify the Skill.**
 
 An Agent Skill can carry instructions in both its text and its images. MMSkillGate reviews them together, surfaces instruction risks, and binds the review to a content snapshot you can verify before activation.
+
+![MMSkillGate: text and image evidence flows through joint review into a report and a content-integrity snapshot.](docs/assets/banner.png)
 
 Built for developers importing third-party Skills, maintainers reviewing updates, and teams adding security checks to their review pipelines. Start with local static checks; enable OCR and a vision-language model when you need multimodal analysis.
 

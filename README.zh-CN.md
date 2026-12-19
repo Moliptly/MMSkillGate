@@ -1,5 +1,3 @@
-![MMSkillGate：将文本与图片联合审查，生成风险报告，并通过内容指纹核验 Skill。](docs/assets/banner.png)
-
 # MMSkillGate
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
@@ -9,6 +7,8 @@
 **看懂图文指令，守住 Skill 入口。**
 
 一份 Skill 的风险线索，可能藏在正文与配图的关系里。MMSkillGate 面向 Agent Skills，在加载前联合审查文本、图片及二者的指令关系，输出风险发现与检查覆盖范围；审查后，通过内容快照和可选签名核验，确认待加载文件与已审查内容一致。
+
+![MMSkillGate：将文本与图片联合审查，生成风险报告，并通过内容指纹核验 Skill。](docs/assets/banner.png)
 
 从本地规则检查开始，按需接入 OCR 与视觉语言模型，把多模态安全审查融入现有开发与审核流程。
 
