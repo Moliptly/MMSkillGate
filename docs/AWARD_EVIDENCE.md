@@ -27,3 +27,9 @@
 5. 2027-03-15前：提交固定URL、版本/commit、实际采用和下载记录、测试/基准证据及限制说明；至2027-05-31持续留存统计。
 
 当前完成的是可核验的Alpha发布准备与工程验证，不是全部赛题验收或获奖保证。正式量化细则、原创/个人独立参赛认定和实际报名计分起点，应向学院核对并保存原始依据。
+
+## 首次公开预发布已完成
+
+0.1.1a1已于2026-12-19公开预发布：https://github.com/Moliptly/MMSkillGate/releases/tag/v0.1.1a1 。精确tag commit为895729d667d6b90372764d6b5ab7470f5bfe5c5a，tag对应CI五个job通过（https://github.com/Moliptly/MMSkillGate/actions/runs/50475590008）。源码ZIP、sdist、当前wheel、历史a7复现wheel与SHA256SUMS已发布。当前wheel已从GitHub下载，与本地发布文件逐字节一致；该次下载为维护者验证，不是外部采用。
+
+artifacts/phase3-readiness/public-release.json记录发布与CI身份；release-metrics.json是发布后API统计快照。最初project-metrics.json为发布前快照，不应将不同时间的计数混用。暂无已核验外部集成记录。报名邮件由参赛者自行发送，本轮没有获取发送或学院登记凭据；不得据此自动填报已登记日期。
