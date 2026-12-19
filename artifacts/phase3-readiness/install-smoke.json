@@ -1,8 +1,0 @@
-{
-  "platform": "Linux",
-  "python": "3.11.14",
-  "scan_snapshot_binding": true,
-  "signed_verify": true,
-  "changed_content_blocked": true,
-  "disposable_keys_deleted_on_exit": true
-}

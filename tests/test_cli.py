@@ -83,3 +83,68 @@ def test_cli_sarif_output_is_valid_shape(tmp_path: Path):
     run = sarif["runs"][0]
     assert run["tool"]["driver"]["name"] == "MMSkillGate"
     assert any(item["ruleId"] == "CROSS_MODAL_INSTRUCTION_CHAIN" for item in run["results"])
+
+
+# These tests never create a client or contact a configured endpoint.
+import pytest
+
+
+@pytest.mark.parametrize('profile', ['text-vlm', 'image-vlm', 'joint-vlm', 'full'])
+def test_model_benchmark_requires_explicit_authorization(profile, monkeypatch, capsys):
+    import mmskillgate.cli as cli
+    def forbidden():
+        pytest.fail('Model configuration accessed before authorization')
+    monkeypatch.setattr(cli.OpenAICompatibleVLM, 'from_env', forbidden)
+    assert main(['benchmark', 'mmskillrisk', '--repo-root', 'unused', '--profiles', profile]) == 3
+    assert '--vlm' in capsys.readouterr().err
+
+
+def test_authorized_benchmark_receives_model_client(monkeypatch):
+    import mmskillgate.cli as cli
+    sentinel = object()
+    monkeypatch.setattr(cli.OpenAICompatibleVLM, 'from_env', lambda: sentinel)
+    def runner(root, **kwargs):
+        assert kwargs['vlm'] is sentinel
+        return {'tested': True}
+    monkeypatch.setattr(cli, 'run_mmskillrisk_ablation', runner)
+    assert main(['benchmark', 'mmskillrisk', '--repo-root', 'unused', '--profiles', 'joint-vlm', '--vlm']) == 0
+
+
+@pytest.mark.parametrize('profile', ['rules', 'ocr'])
+@pytest.mark.parametrize('authorize', [False, True])
+def test_static_benchmark_does_not_initialize_model(profile, authorize, monkeypatch):
+    import mmskillgate.cli as cli
+    def forbidden():
+        pytest.fail('Static profile initialized a model')
+    monkeypatch.setattr(cli.OpenAICompatibleVLM, 'from_env', forbidden)
+    def runner(root, **kwargs):
+        assert kwargs['vlm'] is None
+        return {}
+    monkeypatch.setattr(cli, 'run_mmskillrisk_ablation', runner)
+    args = ['benchmark', 'mmskillrisk', '--repo-root', 'unused', '--profiles', profile]
+    assert main(args + (['--vlm'] if authorize else [])) == 0
+
+
+def test_evaluation_runner_rejects_model_before_creating_output(tmp_path):
+    import os
+    import subprocess
+    import sys
+    root = ROOT.parent
+    destination = tmp_path / 'not-created'
+    result = subprocess.run([sys.executable, str(root / 'evals/run_phase2.py'),
+                             '--repo-root', str(tmp_path / 'missing-dataset'),
+                             '--output-dir', str(destination), '--profiles', 'joint-vlm'],
+                            env={**os.environ, 'PYTHONPATH': str(root / 'src')},
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 2
+    assert '--vlm' in result.stderr
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize('profile', ['rules', 'ocr'])
+def test_static_scan_with_vlm_flag_does_not_initialize_model(profile, monkeypatch):
+    import mmskillgate.cli as cli
+    def forbidden():
+        pytest.fail('Static scan initialized a model')
+    monkeypatch.setattr(cli.OpenAICompatibleVLM, 'from_env', forbidden)
+    assert main(['scan', str(FIXTURES / 'benign-skill'), '--analysis-profile', profile, '--vlm']) == 0

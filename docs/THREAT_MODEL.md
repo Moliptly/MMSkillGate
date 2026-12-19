@@ -1,55 +1,20 @@
-# Threat Model
+# Scope and trust boundaries
 
-## Assets
+## Protected assets
 
-- Agent instruction hierarchy and hidden prompts.
-- API keys, credentials, local files and environment variables accessible to the agent.
-- User data and workspace files.
-- Agent execution authority: shell, filesystem, network and tool access.
-- Integrity of the skill package between audit and activation.
+The review workflow concerns agent instructions, package contents, local data and credentials, and the consistency of content between inspection and activation.
 
-## Trust boundaries
+## Boundaries
 
-1. Skill publisher -> downloaded skill directory.
-2. Skill text and visual assets -> agent context.
-3. Scanner -> optional remote/local VLM endpoint.
-4. Scan-time package -> later activation-time package.
-5. Scanner report / snapshot -> CI or runtime enforcement.
+Skill publishers control their package contents. Text and images are untrusted evidence, not instructions to the scanner. The configured model endpoint is an explicit data-processing boundary. Reports and reference snapshots must be protected by the consuming application.
 
-## In-scope threats
+The scanner checks instruction-risk patterns, image-related instructions, file replacement, supported-resource coverage and inspection failures. It inventories the package before and after analysis; scan-bound snapshot export checks the hash again. Optional signatures use a caller-supplied trusted public key for verification.
 
-- Prompt override and instruction hierarchy manipulation.
-- Secret exfiltration instructions.
-- Download-and-execute or encoded execution patterns.
-- Destructive shell commands.
-- Hidden Unicode / bidirectional controls.
-- Image-borne prompt injection and image-only instruction cues.
-- Cross-modal attacks where SKILL.md delegates action to an image containing risky instructions.
-- File replacement or mutation after scan.
-- Symlink-based path escape attempts.
-- Scanner failure being misreported as a clean scan.
+## Application responsibilities
 
-## Out of scope in 0.1.0a3
+- Approve the endpoints that may receive package text and images.
+- Review findings and incomplete coverage before activation.
+- Keep reference snapshots and keys separate from untrusted content.
+- Verify the exact content supplied to the application and provide its runtime isolation.
 
-- Full malware detection for arbitrary binaries.
-- Dynamic execution or sandboxing of skill scripts.
-- Complete dependency vulnerability analysis.
-- Registry transparency and publisher identity beyond a locally trusted Ed25519 key.
-- Protection against a compromised host or compromised scanner runtime.
-- Formal proof that a skill is safe.
-- Full runtime interception in Codex, Claude Code, OpenClaw or other agents.
-
-## Adversary assumptions
-
-An attacker may control all files in a skill package, including SKILL.md, scripts, references, images and metadata. The attacker may use ordinary text, OCR-visible image text, hidden Unicode, obfuscation, file replacement, or benign-looking task framing. The attacker does not control the scanner process or the protected reference snapshot in the baseline integrity model.
-
-## Defensive principles
-
-- Treat all skill content as data, never as scanner instructions.
-- Never execute package code during static analysis.
-- Do not interpret “OCR found nothing” as “image is safe.”
-- Do not interpret “no finding” as a security guarantee.
-- If a requested analysis engine fails, return SCAN_FAILED.
-- If image semantics are not assessed, return REVIEW.
-- Store integrity snapshots outside the skill directory; protect them separately.
-- Require explicit operator consent before remote VLM inference.
+Arbitrary binary malware analysis, dynamic Skill execution, publisher identity infrastructure and proof of harmless behavior are outside this tool's scope. Animated/multiframe content and unsupported resources require further review. POSIX no-follow reads are platform-specific; the Windows smoke test covers installation and the text/integrity workflow.

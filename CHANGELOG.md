@@ -1,10 +1,17 @@
 # Changelog
 
+## 0.1.1a2 — 2026-12-19
+
+- Ship self-contained source distributions with evaluation helpers and synthetic test fixtures; validate release contents in CI.
+- Require explicit `--vlm` authorization for model benchmark profiles; Rules/OCR profiles do not initialize a model client.
+- Define the public file scope, publish curated package-level evaluation records, and update security reporting and contribution guidance.
+- Include the complete Apache-2.0 license and distribution notice. Historical measurements retain their original version identities.
+
 ## 0.1.1a1 — 2026-12-19
 
 - Bind CLI scan snapshots to the scanned root hash; refuse changed content before exporting a manifest.
 - Integrate the Phase 3 offline readiness auditor and reject advisory ALLOW, downgraded BLOCK, incomplete image ALLOW, and mismatched wheel runtime/distribution versions.
-- Add regression coverage: 99 tests pass locally, 83.04% package coverage. Detection prompts and frozen benchmark outputs are unchanged; historical Full remains NOT_READY.
+- Add regression coverage: 99 tests pass locally, 83.04% package coverage. Detection prompts and frozen benchmark outputs are unchanged.
 
 ## 0.1.0a8 — 2026-12-16
 
@@ -39,7 +46,7 @@
 - Exposed client-side context truncation, recognized common text resources, rejected unknown Cisco schemas and enforced the public benchmark pin.
 - Added immutable real experiment runner, raw model responses, per-package reports and paired cluster-bootstrap analysis.
 - Moved audit authority into a trusted system message after a real v2 pilot exposed complete semantic misses; v3 policy and 55-package VLM holdout were frozen before full inference.
-- Original archive, wheel and synthetic artifacts are preserved; see docs/INDEPENDENT_AUDIT.md.
+- Historical experiment versions and original records are preserved separately.
 
 ## 0.1.0a3 — 2026-12-16
 

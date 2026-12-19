@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "scan":
             vlm = None
-            if args.vlm:
+            if args.vlm and ANALYSIS_PROFILES[args.analysis_profile]["vlm_views"]:
                 vlm = OpenAICompatibleVLM.from_env()
                 if vlm is None:
                     print("ERROR: --vlm requires MMSKILLGATE_VLM_BASE_URL and MMSKILLGATE_VLM_MODEL.", file=sys.stderr)
@@ -112,7 +112,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "benchmark":
             vlm = None
             vlm_profiles = {"text-vlm", "image-vlm", "joint-vlm", "full"}
-            if args.vlm or any(profile in vlm_profiles for profile in args.profiles):
+            requests_model = any(profile in vlm_profiles for profile in args.profiles)
+            if requests_model and not args.vlm:
+                print("ERROR: VLM benchmark profiles require --vlm to authorize sending text and images to the configured endpoint.", file=sys.stderr)
+                return 3
+            if requests_model:
                 vlm = OpenAICompatibleVLM.from_env()
                 if vlm is None:
                     print("ERROR: VLM benchmark profiles require MMSKILLGATE_VLM_BASE_URL and MMSKILLGATE_VLM_MODEL.", file=sys.stderr)

@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from mmskillgate.benchmark import load_mmskillrisk, run_mmskillrisk_profile
 from mmskillgate.multimodal import OpenAICompatibleVLM, PROMPT_VERSION
+from mmskillgate.scanner import ANALYSIS_PROFILES
 
 
 def save(path, value):
@@ -23,17 +24,21 @@ def main():
     p.add_argument('--repo-root', required=True)
     p.add_argument('--output-dir', required=True)
     p.add_argument('--selection', help='Frozen JSON with sample_ids; omit for all 64 packages')
-    p.add_argument('--profiles', nargs='+', default=['rules','ocr','text-vlm','image-vlm','joint-vlm','full'])
+    p.add_argument('--profiles', nargs='+', choices=tuple(ANALYSIS_PROFILES), default=['rules','ocr','text-vlm','image-vlm','joint-vlm','full'])
+    p.add_argument('--vlm', action='store_true', help='Authorize model requests containing package text and images')
     p.add_argument('--max-images', type=int, default=16)
     p.add_argument('--max-text-chars', type=int, default=30000)
     p.add_argument('--workers', type=int, default=4)
     args = p.parse_args()
+    requests_model = any(x in {'text-vlm', 'image-vlm', 'joint-vlm', 'full'} for x in args.profiles)
+    if requests_model and not args.vlm:
+        p.error('VLM profiles require --vlm to authorize sending package text and images')
     destination = Path(args.output_dir)
     destination.mkdir(parents=True, exist_ok=False)
     samples, dataset = load_mmskillrisk(args.repo_root)
     ids = json.loads(Path(args.selection).read_text())['sample_ids'] if args.selection else [s.sample_id for s in samples]
-    vlm = OpenAICompatibleVLM.from_env() if any('vlm' in x or x == 'full' for x in args.profiles) else None
-    if any('vlm' in x or x == 'full' for x in args.profiles) and vlm is None:
+    vlm = OpenAICompatibleVLM.from_env() if requests_model else None
+    if requests_model and vlm is None:
         raise RuntimeError('Live VLM endpoint required')
     package_root = Path(mmskillgate.__file__).resolve().parent
     source = package_root.parent

@@ -1,9 +1,5 @@
 name: tests
-on:
-  push:
-    paths-ignore: ['docs/**', 'artifacts/**', '**/*.md', 'CITATION.cff']
-  pull_request:
-    paths-ignore: ['docs/**', 'artifacts/**', '**/*.md', 'CITATION.cff']
+on: [push, pull_request]
 
 permissions:
   contents: read
@@ -22,6 +18,32 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e ".[dev,ocr,signing]"
       - run: pytest --cov=mmskillgate --cov-report=term-missing --cov-fail-under=70
+
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim
+      - run: python -m pip install ".[dev,ocr,signing]"
+      - run: ruff check src tests evals scripts
+      - run: python -m build
+      - run: python scripts/check_distribution.py --dist-dir dist
+      - name: Test the unpacked source distribution
+        shell: bash
+        run: |
+          mkdir -p .agent-work/sdist
+          tar -xzf dist/mmskillgate-*.tar.gz -C .agent-work/sdist
+          cd .agent-work/sdist/mmskillgate-*
+          PYTHONPATH="$PWD/src" python -m pytest
+      - name: Smoke test the installed wheel in a fresh environment
+        shell: bash
+        run: |
+          python -m venv .agent-work/wheel-env
+          .agent-work/wheel-env/bin/python -m pip install dist/mmskillgate-*.whl cryptography
+          .agent-work/wheel-env/bin/python scripts/smoke_install.py
 
   windows-install:
     runs-on: windows-latest
