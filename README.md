@@ -1,5 +1,7 @@
 # MMSkillGate
 
+[![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
+
 > Independent audit: original 62 tests reproduced; all 474 pinned benchmark package files verified. Current source passes 99 tests. See [audit details](docs/INDEPENDENT_AUDIT.md) and the measured status below.
 
 **Multimodal security auditing and integrity verification for AI Agent Skills.**
@@ -46,6 +48,8 @@ The project is designed to complement—not replace—existing static, dependenc
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
+git clone https://github.com/Moliptly/MMSkillGate.git
+cd MMSkillGate
 python -m pip install -e ".[dev,ocr]"
 ```
 

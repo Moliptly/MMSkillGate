@@ -1,0 +1,17 @@
+{
+  "observed_at_utc": "2026-12-19T10:02:01.398867+00:00",
+  "repository": "https://github.com/Moliptly/MMSkillGate",
+  "source": "https://api.github.com/repos/Moliptly/MMSkillGate",
+  "stars": 0,
+  "forks": 0,
+  "open_issues_and_prs": 0,
+  "releases": [],
+  "verified_external_adoptions": [],
+  "official_effective_pr_count": null,
+  "limitations": [
+    "Stars, forks and download events are not unique users or verified integrations.",
+    "CI installs, maintainer smoke checks and bots are not independent adoption.",
+    "An empty verified-adoption list means no evidence was recorded, not proof nobody used it.",
+    "The competition registration start and effective-contribution rules need separate evidence."
+  ]
+}

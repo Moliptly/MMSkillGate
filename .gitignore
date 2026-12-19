@@ -50,3 +50,6 @@ INTEGRATION_README.md
 !artifacts/phase2/pilot/
 artifacts/phase2/pilot/*
 !artifacts/phase2/pilot/selection.json
+
+!artifacts/phase3-readiness/remote-ci.json
+!artifacts/phase3-readiness/project-metrics.json

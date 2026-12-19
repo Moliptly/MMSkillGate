@@ -18,7 +18,7 @@ Source: https://owasp.github.io/www-project-agentic-skills-top-10/
 
 The paper (2026-09-28) introduces a benchmark for image-borne attacks in multimodal skills. It reports 36 attack packages and 108 executable cases built from 28 clean skills, with five attack objectives. It evaluates attack success separately from legitimate-task completion. These findings motivate explicit image-only and text-image joint analysis; they do not prove that any particular scanner will fail on every such case.
 
-Paper: https://arxiv.org/abs/2609.35912  
+Paper: https://arxiv.org/abs/2609.35912
 Code: https://github.com/kaill-jlq/MMSkillRisk
 
 ## MMSkillRisk paper's default-scanner results

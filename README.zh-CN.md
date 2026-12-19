@@ -1,5 +1,7 @@
 # MMSkillGate
 
+[![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
+
 > 2026-12-16 独立接手更新：原版 62 项测试已复现，固定 MMSkillRisk 的 474 个包文件已通过校验；实验口径修复及真实运行记录见 [独立审计](docs/INDEPENDENT_AUDIT.md)。当前结果以[真实实验报告](docs/PHASE2_PLAN_AND_RESULTS.md)为准。
 
 **面向 AI Agent Skills 的多模态安全审计与内容完整性验证工具。**
@@ -36,6 +38,8 @@ MMSkillGate 是一个本地优先的 Agent Skills 安全扫描原型。它清点
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
+git clone https://github.com/Moliptly/MMSkillGate.git
+cd MMSkillGate
 python -m pip install -e ".[dev,ocr]"
 ```
 

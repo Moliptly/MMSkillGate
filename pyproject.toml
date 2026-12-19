@@ -21,6 +21,12 @@ classifiers = [
 ]
 dependencies = ["PyYAML>=6.0"]
 
+[project.urls]
+Homepage = "https://github.com/Moliptly/MMSkillGate"
+Repository = "https://github.com/Moliptly/MMSkillGate"
+Issues = "https://github.com/Moliptly/MMSkillGate/issues"
+Changelog = "https://github.com/Moliptly/MMSkillGate/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 ocr = ["Pillow>=10.0", "pytesseract>=0.3.10"]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "Pillow>=10.0", "pytesseract>=0.3.10", "cryptography>=42.0"]
