@@ -6,7 +6,7 @@ The public source baseline is 0.1.1a1, developed from the byte-verified a8 + Pha
 
 The repository publishes source, self-authored synthetic fixtures, regression tests, offline evaluators, aggregate Phase 2 results, the strengthened historical readiness audit and current install/test evidence. Historical detection evidence is frozen a7 / Qwen3-VL-8B-Instruct on 28 clean + 36 attack packages. No new quality scores are inferred from software tests. Full remains NOT_READY under the separately proposed engineering gates.
 
-The Phase 3 changes fix CLI snapshot binding and offline audit validation. They do not change the detector prompts, rules or finding aggregation. Three new Joint runs were declared before inference in artifacts/phase3-repeat/protocol.json; their results will be reported together, including failures, and are not an independent unseen dataset.
+The Phase 3 changes fix CLI snapshot binding and offline audit validation. They do not change the detector prompts, rules or finding aggregation. Three new Joint runs were declared before inference in artifacts/phase3-repeat/protocol.json; all three completed with TP36/FP2/three clean unknowns, matching the original package predictions. The same 64 packages are not an independent unseen dataset; raw wording varied despite identical payloads.
 
 ## Material retained locally
 

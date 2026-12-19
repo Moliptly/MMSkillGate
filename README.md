@@ -18,6 +18,8 @@ A real six-profile evaluation on the fixed 64-package MMSkillRisk panel is compl
 
 The original weak-model results, aborted development attempt, Cisco 2.0.14/2.3.3 static and same-model LLM comparisons, raw responses, costs and limitations are retained. This is a small, benchmark-informed evaluation, not a general security guarantee. See [the complete measured report](docs/PHASE2_PLAN_AND_RESULTS.md).
 
+Three predeclared complete-panel Joint repeats on 2026-12-19 matched the original per-package predictions (36 TP, 2 FP, 3 clean unknowns each). Response wording varied; this is repeatability on the same exposed panel, not independent validation. See [repeat evidence](artifacts/phase3-repeat/summary.json).
+
 Current version is **0.1.1a1**, with scan-to-snapshot content binding and independent offline deployment-policy checks. Linux Python 3.10–3.13 tests and Windows install/signature smoke checks passed on GitHub Actions. Experiments retain their original frozen wheels and source hashes. The release closes observed private-key permission and FIFO-blocking defects and keeps generic image-reference advisories as REVIEW, rather than treating them as malicious detections or automatically clearing them. Negative partial-profile results are still REVIEW, not automatic authorization to activate a skill.
 
 ## Why this project
