@@ -18,7 +18,7 @@ MMSkillGate 是一个本地优先的 Agent Skills 安全扫描原型。它清点
 
 推荐现有 `joint-vlm` 配置用于多模态风险排序，并保留人工 REVIEW。首轮弱模型、失败开发尝试、Cisco 固定版本静态与同模型 LLM 对照、原始响应、成本和统计边界均见[真实实验报告](docs/PHASE2_PLAN_AND_RESULTS.md)。这不是一般安全保证，也不把开发后的复测冒充全流程盲测。
 
-当前版本 0.1.1a1；实验冻结 wheel 和源码哈希保留。已修复私钥创建权限窗口和 FIFO 阻塞；一般图片引用提醒不计为恶意检出，但仍保留 REVIEW，不因模型阴性就自动放行。
+当前版本 0.1.1a1；新增扫描到快照的内容绑定及独立部署决策验收，Linux四版本与Windows指定安装/签名路径CI已通过；实验冻结 wheel 和源码哈希保留。已修复私钥创建权限窗口和 FIFO 阻塞；一般图片引用提醒不计为恶意检出，但仍保留 REVIEW，不因模型阴性就自动放行。
 
 ## 当前能力
 
@@ -37,7 +37,7 @@ MMSkillGate 是一个本地优先的 Agent Skills 安全扫描原型。它清点
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate.bat (cmd)
 git clone https://github.com/Moliptly/MMSkillGate.git
 cd MMSkillGate
 python -m pip install -e ".[dev,ocr]"

@@ -1,9 +1,19 @@
 {
   "version": "0.1.1a1",
-  "wheel_sha256": "5598f7f7bba86eca290e934288101bc92eaaa30f59d26b2c0e112cd9beb10cd8",
+  "wheel_sha256": "35b421cf3f124005faab9228f783f346d8c5a1776d2546ac22c32e8b6b9c8446",
   "installed_from_wheel": true,
   "wheel_matches_source": true,
   "scan_and_snapshot_root_hashes_match": true,
   "signed_verification_passed": true,
-  "private_mode": "0o600"
+  "private_mode": "0o600",
+  "earlier_tested_candidate_sha256": "5598f7f7bba86eca290e934288101bc92eaaa30f59d26b2c0e112cd9beb10cd8",
+  "final_metadata_includes_repository": true,
+  "final_installed_cli_smoke": {
+    "platform": "Linux",
+    "python": "3.11.14",
+    "scan_snapshot_binding": true,
+    "signed_verify": true,
+    "changed_content_blocked": true,
+    "disposable_keys_deleted_on_exit": true
+  }
 }

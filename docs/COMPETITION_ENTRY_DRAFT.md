@@ -45,8 +45,10 @@ MMSkillGate 面向 Agent Skills 软件包，提供文件清点、元数据校验
 
 ## 初始数据与证明材料待补项
 
-- 固定 GitHub 项目地址：待创建后填写。
-- 初始版本与 Git commit SHA：待公开仓库后填写。
+- 固定 GitHub 项目地址：https://github.com/Moliptly/MMSkillGate ，已创建公开仓库。
+- 当前源码版本0.1.1a1；首个公开commit为d07f2ceff701bf6475f0fc1456ef23338c51a9c8，后续版本以实际tag/release为准。
 - 公开基准实验结果：六组真实消融及Cisco静态/同模型LLM对照见 `PHASE2_PLAN_AND_RESULTS.md`，须同时披露负面结论和 unknown。
 - 外部集成与用户采用证明：待取得授权后填写。
 - 下载量与统计周期：按 GitHub Release / PyPI / Docker 官方统计口径填写。
+
+2026-12-19工程补充：99项本地测试、Linux Python3.10–3.13 CI及Windows安装/CLI/签名烟测均通过；修复扫描后快照漂移与离线验收策略校验缺陷。AI辅助范围据实说明，不能把导入提交、CI安装或维护者自测计为人工原创代码量或外部采用。报名由参赛者自行发送，尚无提交回执。

@@ -1,7 +1,9 @@
 name: tests
 on:
   push:
+    paths-ignore: ['docs/**', 'artifacts/**', '**/*.md', 'CITATION.cff']
   pull_request:
+    paths-ignore: ['docs/**', 'artifacts/**', '**/*.md', 'CITATION.cff']
 
 permissions:
   contents: read

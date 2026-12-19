@@ -12,7 +12,7 @@ The Phase 3 changes fix CLI snapshot binding and offline audit validation. They 
 
 Third-party benchmark images/packages and their Git objects, raw OCR/model responses, weight files, runtime environments, credentials and registration materials are not committed. Preserve MMSkillRisk NOTICE and individual licenses when obtaining the pinned dataset. No blanket redistribution rights are inferred. Historical reports reference local artifacts retained in the complete private handover; not every such path is a public download.
 
-To reproduce model inference, obtain the pinned dataset and official model revision and follow docs/VLM_SETUP.md and the frozen experiment protocol. To reproduce the ordinary software checks, install .[dev,ocr,signing], provide Tesseract eng+chi_sim and run pytest. The Windows workflow tests installation and the generated-text CLI/signature smoke path; it does not claim Windows OCR/VLM coverage.
+To reproduce model inference, obtain the pinned dataset and official model revision and follow docs/VLM_SETUP.md and the frozen experiment protocol. To reproduce the ordinary software checks, install .[dev,ocr,signing], provide Tesseract eng+chi_sim and run pytest. The Windows workflow tests installation and the generated-text CLI/signature smoke path; it does not claim Windows OCR/VLM coverage or equivalent POSIX filesystem hardening.
 
 ## Use and limitations
 
