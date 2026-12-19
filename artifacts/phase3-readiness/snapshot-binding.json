@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0a8",
+  "reproduction": "external mutation simulated immediately after report output and before CLI snapshot inventory",
+  "exit_code": 0,
+  "scan_root_hash": "51b8b8b6f5a76cfc6f50ee64fc0c16c8fe66fe4b7b84096607a83bfa9c19fc16",
+  "snapshot_root_hash": "34607d21b8e70f7a3079063fbc4f23726e8908e4829d4c6bbfe1cc5d285ebba8",
+  "roots_match": false,
+  "snapshot_matches_mutated_package": true
+}

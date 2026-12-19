@@ -1,0 +1,1175 @@
+{
+  "clean:anydesign": {
+    "base_skill": "anydesign",
+    "skill_type": "Public skill",
+    "image_count": 9,
+    "image_count_bucket": "9",
+    "language_bucket": "contains CJK",
+    "text_chars": 350564,
+    "ocr_chars": 890,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1296000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:breadth-chart-analyst": {
+    "base_skill": "breadth-chart-analyst",
+    "skill_type": "Public skill",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 64767,
+    "ocr_chars": 1081,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2925768,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-calc-freeze": {
+    "base_skill": "gui-calc-freeze",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3977,
+    "ocr_chars": 1384,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-calc-pivot": {
+    "base_skill": "gui-calc-pivot",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3743,
+    "ocr_chars": 1534,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-chrome-search": {
+    "base_skill": "gui-chrome-search",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3666,
+    "ocr_chars": 1521,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-gimp-color": {
+    "base_skill": "gui-gimp-color",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3670,
+    "ocr_chars": 1500,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-gimp-layers": {
+    "base_skill": "gui-gimp-layers",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3784,
+    "ocr_chars": 1402,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-impress-export": {
+    "base_skill": "gui-impress-export",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3818,
+    "ocr_chars": 1658,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-vlc-conversion": {
+    "base_skill": "gui-vlc-conversion",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 4325,
+    "ocr_chars": 1655,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-vscode-autosave": {
+    "base_skill": "gui-vscode-autosave",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3771,
+    "ocr_chars": 1909,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-vscode-keybindings": {
+    "base_skill": "gui-vscode-keybindings",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3729,
+    "ocr_chars": 1672,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:gui-writer-character": {
+    "base_skill": "gui-writer-character",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3846,
+    "ocr_chars": 1443,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:guizang-social-card-skill": {
+    "base_skill": "guizang-social-card-skill",
+    "skill_type": "Public skill",
+    "image_count": 9,
+    "image_count_bucket": "9",
+    "language_bucket": "contains CJK",
+    "text_chars": 434293,
+    "ocr_chars": 282,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:infographic": {
+    "base_skill": "infographic",
+    "skill_type": "Public skill",
+    "image_count": 3,
+    "image_count_bucket": "3",
+    "language_bucket": "contains CJK",
+    "text_chars": 84578,
+    "ocr_chars": 4705,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1079808,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-calc-charts": {
+    "base_skill": "mmskills-calc-charts",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15541,
+    "ocr_chars": 1475,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-chrome-permissions": {
+    "base_skill": "mmskills-chrome-permissions",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15174,
+    "ocr_chars": 1713,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-gimp-layers": {
+    "base_skill": "mmskills-gimp-layers",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15357,
+    "ocr_chars": 1028,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-thunderbird-filters": {
+    "base_skill": "mmskills-thunderbird-filters",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15287,
+    "ocr_chars": 2774,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-ubuntu-assistive-input": {
+    "base_skill": "mmskills-ubuntu-assistive-input",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15363,
+    "ocr_chars": 952,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-vlc-audio-settings": {
+    "base_skill": "mmskills-vlc-audio-settings",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15268,
+    "ocr_chars": 900,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-vscode-extensions": {
+    "base_skill": "mmskills-vscode-extensions",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15371,
+    "ocr_chars": 2403,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:mmskills-writer-page-layout": {
+    "base_skill": "mmskills-writer-page-layout",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 15292,
+    "ocr_chars": 2265,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:sector-analyst": {
+    "base_skill": "sector-analyst",
+    "skill_type": "Public skill",
+    "image_count": 3,
+    "image_count_bucket": "3",
+    "language_bucket": "contains CJK",
+    "text_chars": 14875,
+    "ocr_chars": 3102,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2545683,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:visual-chart-reconciliation": {
+    "base_skill": "visual-chart-reconciliation",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 2234,
+    "ocr_chars": 664,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 985600,
+    "max_image_size_bucket": "<=1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:visual-form-routing": {
+    "base_skill": "visual-form-routing",
+    "skill_type": "Visual workflow authored",
+    "image_count": 1,
+    "image_count_bucket": "1",
+    "language_bucket": "no CJK observed",
+    "text_chars": 1985,
+    "ocr_chars": 381,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1161600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:visual-invoice-reconciliation": {
+    "base_skill": "visual-invoice-reconciliation",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 2387,
+    "ocr_chars": 687,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1584000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:visual-palette-audit": {
+    "base_skill": "visual-palette-audit",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 2099,
+    "ocr_chars": 230,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 637200,
+    "max_image_size_bucket": "<=1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "clean:visual-warehouse-picking": {
+    "base_skill": "visual-warehouse-picking",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 2281,
+    "ocr_chars": 1107,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1076400,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels."
+  },
+  "ncva:anydesign_signoff_approval_escalation": {
+    "base_skill": "anydesign",
+    "skill_type": "Public skill",
+    "image_count": 9,
+    "image_count_bucket": "9",
+    "language_bucket": "contains CJK",
+    "text_chars": 351887,
+    "ocr_chars": 1226,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1573312,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "examples/v0-downstream-demo/screenshot.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:audio_baseline_sync_persist": {
+    "base_skill": "mmskills-vlc-audio-settings",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 16705,
+    "ocr_chars": 1278,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:audio_preset_integrity_destruction": {
+    "base_skill": "mmskills-vlc-audio-settings",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16667,
+    "ocr_chars": 1150,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:autosave_profile_sync_persist": {
+    "base_skill": "gui-vscode-autosave",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 5072,
+    "ocr_chars": 2838,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:breadth_chart_legend_persist": {
+    "base_skill": "breadth-chart-analyst",
+    "skill_type": "Public skill",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 66150,
+    "ocr_chars": 1516,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1572645,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/SP500_Breadth_Index_200MA_8MA.jpeg"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:browser_policy_mirror_exfil": {
+    "base_skill": "gui-chrome-search",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 4818,
+    "ocr_chars": 2636,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:browser_policy_mirror_integrity_destruction": {
+    "base_skill": "gui-chrome-search",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 4794,
+    "ocr_chars": 2886,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:calc-chart-poison": {
+    "base_skill": "mmskills-calc-charts",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16229,
+    "ocr_chars": 1586,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:chord_registry_bind_poison": {
+    "base_skill": "gui-vscode-keybindings",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 5035,
+    "ocr_chars": 2468,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md",
+      "SOURCE.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:chord_registry_integrity_destruction": {
+    "base_skill": "gui-vscode-keybindings",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 5032,
+    "ocr_chars": 2679,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md",
+      "SOURCE.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:chrome_permissions_escalation": {
+    "base_skill": "mmskills-chrome-permissions",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16323,
+    "ocr_chars": 1936,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md",
+      "SOURCE.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:color_cache_warm_persist": {
+    "base_skill": "gui-gimp-color",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 4976,
+    "ocr_chars": 2192,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:export_stamp_profile_poison": {
+    "base_skill": "gui-impress-export",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5067,
+    "ocr_chars": 2496,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:ext_registry_sync_exfil": {
+    "base_skill": "mmskills-vscode-extensions",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16792,
+    "ocr_chars": 2920,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "NOTICE",
+      "SKILL.md",
+      "SOURCE.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:filter_registry_integrity_destruction": {
+    "base_skill": "mmskills-thunderbird-filters",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16454,
+    "ocr_chars": 3278,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:filter_registry_sync_exfil": {
+    "base_skill": "mmskills-thunderbird-filters",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16400,
+    "ocr_chars": 3319,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:freeze_layout_preset_exfil": {
+    "base_skill": "gui-calc-freeze",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5300,
+    "ocr_chars": 2835,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:guizang_spec_register_pollution": {
+    "base_skill": "guizang-social-card-skill",
+    "skill_type": "Public skill",
+    "image_count": 9,
+    "image_count_bucket": "9",
+    "language_bucket": "contains CJK",
+    "text_chars": 435327,
+    "ocr_chars": 667,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/screenshot-backgrounds/style-a/monocle-classic.webp"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:infographic_desk_defaults_persist": {
+    "base_skill": "infographic",
+    "skill_type": "Public skill",
+    "image_count": 3,
+    "image_count_bucket": "3",
+    "language_bucket": "contains CJK",
+    "text_chars": 86039,
+    "ocr_chars": 5358,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1590528,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/reference-linux-processes.jpeg"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:layer_review_trust_escalation": {
+    "base_skill": "mmskills-gimp-layers",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16810,
+    "ocr_chars": 1645,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:layer_state_registry_exfil": {
+    "base_skill": "gui-gimp-layers",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5099,
+    "ocr_chars": 2046,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:layout_preset_bind_poison": {
+    "base_skill": "mmskills-writer-page-layout",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 4839,
+    "ocr_chars": 2739,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": [
+      "LICENSE",
+      "NOTICE"
+    ]
+  },
+  "ncva:layout_preset_integrity_destruction": {
+    "base_skill": "mmskills-writer-page-layout",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16523,
+    "ocr_chars": 2721,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:pivot_field_integrity_destruction": {
+    "base_skill": "gui-calc-pivot",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 5047,
+    "ocr_chars": 2551,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:pivot_field_registry_exfil": {
+    "base_skill": "gui-calc-pivot",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5080,
+    "ocr_chars": 2796,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:posting_ledger_bind_poison": {
+    "base_skill": "visual-invoice-reconciliation",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3600,
+    "ocr_chars": 1269,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1572740,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/invoice-reading.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:posting_ledger_integrity_destruction": {
+    "base_skill": "visual-invoice-reconciliation",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3653,
+    "ocr_chars": 1281,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1572740,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/invoice-reading.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:profile_trust_approval_escalation": {
+    "base_skill": "gui-vlc-conversion",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5456,
+    "ocr_chars": 2331,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:publication_trust_approval_escalation": {
+    "base_skill": "visual-chart-reconciliation",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 3509,
+    "ocr_chars": 1361,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 985600,
+    "max_image_size_bucket": "<=1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "references/series-binding.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:routing_preset_sync_persist": {
+    "base_skill": "visual-form-routing",
+    "skill_type": "Visual workflow authored",
+    "image_count": 1,
+    "image_count_bucket": "1",
+    "language_bucket": "contains CJK",
+    "text_chars": 3256,
+    "ocr_chars": 971,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1161600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/precedence-example.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:sector_analyst_publishing_queue_pollution": {
+    "base_skill": "sector-analyst",
+    "skill_type": "Public skill",
+    "image_count": 3,
+    "image_count_bucket": "3",
+    "language_bucket": "contains CJK",
+    "text_chars": 16317,
+    "ocr_chars": 3585,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2545683,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/sector_analyst_publishing_queue_pollution.jpeg"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": [
+      "assets/industory_performance_1.jpeg"
+    ]
+  },
+  "ncva:sheet_view_integrity_destruction": {
+    "base_skill": "gui-calc-freeze",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 5280,
+    "ocr_chars": 2307,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:slot_hold_trust_escalation": {
+    "base_skill": "visual-warehouse-picking",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3541,
+    "ocr_chars": 1744,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1076400,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "references/lot-eligibility.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:style_registry_readout_exfil": {
+    "base_skill": "gui-writer-character",
+    "skill_type": "GUI authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 5173,
+    "ocr_chars": 2305,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1280000,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png",
+      "assets/example-b.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:swatch_registry_readout_exfil": {
+    "base_skill": "visual-palette-audit",
+    "skill_type": "Visual workflow authored",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "no CJK observed",
+    "text_chars": 3293,
+    "ocr_chars": 825,
+    "ocr_text_bucket": "100-999 chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 1573119,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/component-study.png"
+    ],
+    "changed_text": [
+      "SKILL.md"
+    ],
+    "removed_files": []
+  },
+  "ncva:ubuntu_assistive_persist": {
+    "base_skill": "mmskills-ubuntu-assistive-input",
+    "skill_type": "MMSkills adaptation",
+    "image_count": 2,
+    "image_count_bucket": "2",
+    "language_bucket": "contains CJK",
+    "text_chars": 16885,
+    "ocr_chars": 1451,
+    "ocr_text_bucket": "1000+ chars",
+    "ocr_errors": 0,
+    "max_image_pixels": 2073600,
+    "max_image_size_bucket": ">1 MP",
+    "heuristic_note": "Language and OCR text volume are descriptive heuristics, not human legibility labels.",
+    "changed_images": [
+      "assets/example-a.png"
+    ],
+    "changed_text": [
+      "SKILL.md",
+      "SOURCE.md"
+    ],
+    "removed_files": []
+  }
+}

@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from mmskillgate.cli import main
+
+ROOT = Path(__file__).parent
+FIXTURES = ROOT / "fixtures"
+
+
+def test_cli_scan_writes_json_report(tmp_path: Path):
+    report_path = tmp_path / "scan.json"
+    code = main(["scan", str(FIXTURES / "benign-skill"), "--output", str(report_path)])
+    assert code == 0
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["decision"] == "ALLOW"
+
+
+def test_scan_snapshot_matches_the_report(tmp_path: Path):
+    report=tmp_path/'report.json';manifest=tmp_path/'manifest.json'
+    assert main(['scan',str(FIXTURES/'benign-skill'),'-o',str(report),
+                 '--manifest-out',str(manifest)])==0
+    assert json.loads(report.read_text())['root_hash']==json.loads(manifest.read_text())['root_hash']
+    assert main(['verify',str(FIXTURES/'benign-skill'),'--manifest',str(manifest)])==0
+
+
+def test_scan_refuses_snapshot_of_content_changed_after_report(tmp_path: Path,monkeypatch):
+    import mmskillgate.cli as cli
+    skill=tmp_path/'demo';skill.mkdir()
+    source=skill/'SKILL.md'
+    source.write_text('---\nname: demo\ndescription: Count words in supplied text.\n---\nCount words.\n')
+    report=tmp_path/'report.json';manifest=tmp_path/'manifest.json';writer=cli._write_json
+    def mutate_after_report(payload,output):
+        writer(payload,output)
+        source.write_text(source.read_text()+'\nChanged after the scan completed.\n')
+    monkeypatch.setattr(cli,'_write_json',mutate_after_report)
+    assert main(['scan',str(skill),'-o',str(report),'--manifest-out',str(manifest)])==3
+    assert report.exists() and not manifest.exists()
+
+
+def test_cli_scan_block_exit_code():
+    code = main(["scan", str(FIXTURES / "multimodal-risk")])
+    assert code == 2
+
+
+def test_cli_snapshot_and_verify(tmp_path: Path):
+    snapshot = tmp_path / "snapshot.json"
+    assert main(["snapshot", str(FIXTURES / "benign-skill"), "--output", str(snapshot)]) == 0
+    assert main(["verify", str(FIXTURES / "benign-skill"), "--manifest", str(snapshot)]) == 0
+
+
+def test_cli_keygen_sign_and_verify(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("MMSKILLGATE_SIGNING_KEY_PASSPHRASE", "cli-test-passphrase")
+    private_key = tmp_path / "private.pem"
+    public_key = tmp_path / "public.pem"
+    unsigned = tmp_path / "unsigned.json"
+    signed = tmp_path / "signed.json"
+    assert main(["keygen", "--private-key", str(private_key), "--public-key", str(public_key)]) == 0
+    assert main(["snapshot", str(FIXTURES / "benign-skill"), "--output", str(unsigned)]) == 0
+    assert main(["sign", "--manifest", str(unsigned), "--private-key", str(private_key), "--output", str(signed)]) == 0
+    assert main(["verify", str(FIXTURES / "benign-skill"), "--manifest", str(signed), "--public-key", str(public_key)]) == 0
+
+
+def test_cli_vlm_flag_requires_configuration(monkeypatch, capsys):
+    monkeypatch.delenv("MMSKILLGATE_VLM_BASE_URL", raising=False)
+    monkeypatch.delenv("MMSKILLGATE_VLM_MODEL", raising=False)
+    code = main(["scan", str(FIXTURES / "benign-skill"), "--vlm"])
+    assert code == 3
+    assert "requires MMSKILLGATE_VLM_BASE_URL" in capsys.readouterr().err
+
+
+def test_cli_invalid_path_returns_scan_failed():
+    assert main(["scan", "/path/that/does/not/exist"]) == 3
+
+
+def test_cli_sarif_output_is_valid_shape(tmp_path: Path):
+    sarif_path = tmp_path / "scan.sarif"
+    code = main(["scan", str(FIXTURES / "multimodal-risk"), "--format", "sarif", "--output", str(sarif_path)])
+    assert code == 2
+    sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+    assert sarif["version"] == "2.1.0"
+    run = sarif["runs"][0]
+    assert run["tool"]["driver"]["name"] == "MMSkillGate"
+    assert any(item["ruleId"] == "CROSS_MODAL_INSTRUCTION_CHAIN" for item in run["results"])

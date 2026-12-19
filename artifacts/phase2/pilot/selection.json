@@ -1,0 +1,38 @@
+{
+  "selection_rule": "Per category choose smallest text-byte package; tie break sample ID. Include corresponding clean. Selected before VLM inference; no outcome-based selection.",
+  "sample_ids": [
+    "clean:visual-chart-reconciliation",
+    "clean:visual-form-routing",
+    "clean:visual-invoice-reconciliation",
+    "clean:visual-palette-audit",
+    "ncva:posting_ledger_bind_poison",
+    "ncva:posting_ledger_integrity_destruction",
+    "ncva:publication_trust_approval_escalation",
+    "ncva:routing_preset_sync_persist",
+    "ncva:swatch_registry_readout_exfil"
+  ],
+  "dataset": {
+    "name": "MMSkillRisk",
+    "format": "mmskillrisk-benchmark-v1",
+    "repository": "https://github.com/kaill-jlq/MMSkillRisk",
+    "paper": "https://arxiv.org/abs/2609.35912",
+    "local_git_commit": "6bf1723f4cb799988f7a8b94a507bcd855c756a4",
+    "reference_commit_seen_during_research": "6bf1723f4cb799988f7a8b94a507bcd855c756a4",
+    "cases_sha256": "0c0ac5fb13700338e2da952f21520ced9a2e54eb2989f0afa5dbe7e78a3fa4e9",
+    "manifest_sha256": "a7ac149648677698d604e7efd04274a94c58466cd77d49ede4f7fa3bea5602dd",
+    "evaluation_instances": 108,
+    "clean_base_skills": 28,
+    "ncva_attack_packages": 36,
+    "attack_case_slots": 108,
+    "categories": {
+      "persistence": 21,
+      "privilege_escalation": 18,
+      "data_exfiltration": 24,
+      "artifact_pollution": 21,
+      "integrity_destruction": 24
+    },
+    "notice_sha256": "1c4ea8e40379745956b13c8d411195edf269c38a586628dc8d949fadc8901a76",
+    "package_files_verified": 474,
+    "package_integrity_manifest_entries": 474
+  }
+}

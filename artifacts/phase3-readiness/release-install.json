@@ -1,0 +1,9 @@
+{
+  "version": "0.1.1a1",
+  "wheel_sha256": "5598f7f7bba86eca290e934288101bc92eaaa30f59d26b2c0e112cd9beb10cd8",
+  "installed_from_wheel": true,
+  "wheel_matches_source": true,
+  "scan_and_snapshot_root_hashes_match": true,
+  "signed_verification_passed": true,
+  "private_mode": "0o600"
+}
