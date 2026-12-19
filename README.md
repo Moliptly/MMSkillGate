@@ -1,6 +1,6 @@
-# MMSkillGate
-
 ![MMSkillGate: text and image evidence flows through joint review into a report and a content-integrity snapshot.](docs/assets/banner.png)
+
+# MMSkillGate
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
 

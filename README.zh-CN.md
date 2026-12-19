@@ -1,6 +1,6 @@
-# MMSkillGate
-
 ![MMSkillGate：将文本与图片联合审查，生成风险报告，并通过内容指纹核验 Skill。](docs/assets/banner.png)
+
+# MMSkillGate
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
 
