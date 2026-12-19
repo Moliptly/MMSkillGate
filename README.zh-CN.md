@@ -1,8 +1,27 @@
 # MMSkillGate
 
-**面向 Agent Skills 的多模态安全审查与内容完整性验证工具。**
+![MMSkillGate：将文本与图片联合审查，生成风险报告，并通过内容指纹核验 Skill。](docs/assets/banner.png)
 
-MMSkillGate 检查 Skill 文本及图片资源，结合规则、可选 OCR 和视觉语言模型生成 JSON/SARIF 报告，并通过内容快照与签名校验，核对待加载内容是否与审查内容一致。
+[![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
+
+[English](README.md) · [快速上手](#安装与快速使用) · [评测结果](docs/EVALUATION.md) · [下载版本](https://github.com/Moliptly/MMSkillGate/releases)
+
+**看懂图文指令，守住 Skill 入口。**
+
+一份 Skill 的风险线索，可能藏在正文与配图的关系里。MMSkillGate 面向 Agent Skills，在加载前联合审查文本、图片及二者的指令关系，输出风险发现与检查覆盖范围；审查后，通过内容快照和可选签名核验，确认待加载文件与已审查内容一致。
+
+从本地规则检查开始，按需接入 OCR 与视觉语言模型，把多模态安全审查融入现有开发与审核流程。
+
+## 从图文审查到内容核验
+
+| 核心能力 | 带来的价值 |
+|---|---|
+| **图文联合审查** | 结合 Skill 正文与每张图片分析指令关系，同时支持独立文本、独立图片审查。 |
+| **结构化风险证据** | 输出 JSON/SARIF、检查覆盖范围和明确退出码，供人工复核或自动化流程使用。 |
+| **内容完整性验证** | 使用哈希快照、可选 Ed25519 签名与加载前校验，发现审查后的文件变化。 |
+| **模型调用自主可控** | 规则与 OCR 在本地运行；明确启用后，才调用配置的 OpenAI 兼容模型端点。 |
+
+适用于接入第三方 Skills 前的安全审查、Skill 更新与分发时的内容核验，以及需要结构化报告的审核流程。
 
 ## 安装与快速使用
 
@@ -35,7 +54,7 @@ mmskillgate scan ./my-skill --vlm --analysis-profile joint-vlm \
   --max-images-for-vlm 16 -o .agent-work/joint-report.json
 ```
 
-`scan` 和 `benchmark` 通过 `--vlm` 明确授权把文本、图片发送到已配置的端点；所选配置决定执行的视角。规则/OCR配置不调用模型。`vlm-check` 是主动探测命令，只使用生成的测试内容。直接调用 Python API 或评测运行器同样需要操作员明确执行。配置方法及数据处理说明见 [VLM_SETUP](docs/VLM_SETUP.md)。
+`scan` 和 `benchmark` 通过 `--vlm` 明确授权把文本、图片发送到已配置的端点；所选配置决定执行的视角。规则/OCR 配置不调用模型。`vlm-check` 是主动探测命令，只使用生成的测试内容。直接调用 Python API 或评测运行器同样需要操作员明确执行。配置方法及数据处理说明见 [VLM_SETUP](docs/VLM_SETUP.md)。
 
 ## 报告与验证
 
@@ -45,9 +64,11 @@ mmskillgate scan ./my-skill --vlm --analysis-profile joint-vlm \
 
 ## 实验结果
 
-固定 MMSkillRisk 的64包实验中，历史冻结 Joint 配置检出36/36个攻击包，在25个已判定正常包中误报2个，另有3个正常包 unknown。三次额外全量重复保持了相同的包级预测。该结果对应特定面板与配置，不能视为独立新数据上的总体保证。
+在固定 MMSkillRisk 的 64 包实验中，**Joint 检出 36/36 个攻击包**，Text-only 为 30/36，Image-only 为 28/36。Joint 在 25 个已判定正常包中误报 2 个，另有 3 个正常包 unknown。三次额外全量 Joint 重复保持了相同的包级预测。
 
-[评测协议与结果](docs/EVALUATION.md)保留六组消融、固定版本 Cisco 对照、unknown分母及重复性说明。[结构化结果](artifacts/benchmarks/mmskillrisk.json)提供逐包判定，不包含原始图片或模型回复。
+实验配置为冻结的 MMSkillGate 0.1.0a7 与 Qwen3-VL-8B-Instruct。评测使用开发阶段已接触的固定 64 包面板，额外重复沿用同一批样本；完整协议说明适用范围、unknown 统计和不确定性。
+
+[评测协议与结果](docs/EVALUATION.md)保留六组消融、固定版本 Cisco 对照、unknown 分母及重复性说明。[结构化结果](artifacts/benchmarks/mmskillrisk.json)提供逐包判定，不包含原始图片或模型回复。
 
 ## 项目文档
 

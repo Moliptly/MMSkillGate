@@ -12,6 +12,7 @@ include pyproject.toml
 include MANIFEST.in
 include release-files.json
 include tests/fixtures/README.md
+include docs/assets/banner.png
 include docs/ARCHITECTURE.md
 include docs/THREAT_MODEL.md
 include docs/VLM_SETUP.md

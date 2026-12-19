@@ -1,21 +1,29 @@
 # MMSkillGate
 
+![MMSkillGate: text and image evidence flows through joint review into a report and a content-integrity snapshot.](docs/assets/banner.png)
+
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
 
-**Multimodal security review and content integrity checks for Agent Skills.**
+[中文](README.zh-CN.md) · [Quick start](#quick-start) · [Evaluation](docs/EVALUATION.md) · [Releases](https://github.com/Moliptly/MMSkillGate/releases)
 
-MMSkillGate inspects Skill text and bundled images, combines static checks with optional OCR and vision-language models, and produces JSON or SARIF reports. Content snapshots and optional Ed25519 signatures help verify that the files presented for activation match the reviewed package.
+**Read the text. See the image. Verify the Skill.**
 
-## Features
+An Agent Skill can carry instructions in both its text and its images. MMSkillGate reviews them together, surfaces instruction risks, and binds the review to a content snapshot you can verify before activation.
 
-- Package inventory, metadata validation, deterministic hashes and mutation checks.
-- Static instruction-risk rules and optional Tesseract OCR.
-- Text-only, image-only and contextual Joint VLM review through an OpenAI-compatible endpoint.
-- Explicit coverage reporting and `ALLOW`, `REVIEW`, `BLOCK`, `SCAN_FAILED` decisions.
-- Detached snapshots, signing and verification.
-- Version-pinned package-level benchmark tools and structured evaluation records.
+Built for developers importing third-party Skills, maintainers reviewing updates, and teams adding security checks to their review pipelines. Start with local static checks; enable OCR and a vision-language model when you need multimodal analysis.
 
-## Install
+## From package review to content verification
+
+| Capability | What it gives you |
+|---|---|
+| **Joint text + image review** | Assess the relationship between Skill instructions and each image, alongside standalone Text/Image views. |
+| **Evidence for your workflow** | JSON/SARIF reports, explicit analysis coverage and four CLI outcomes for manual review or automation. |
+| **Verifiable content** | Hash-based snapshots, optional Ed25519 signatures and checks that detect content changes after review. |
+| **Control over model use** | Rules/OCR run locally; model analysis uses an explicitly enabled, configured OpenAI-compatible endpoint. |
+
+Six analysis profiles—Rules, OCR, Text-VLM, Image-VLM, Joint-VLM and Full—support controlled comparisons.
+
+## Quick start
 
 Python 3.10 or newer is required. Download the current wheel from [Releases](https://github.com/Moliptly/MMSkillGate/releases), or install from source:
 
@@ -68,7 +76,9 @@ For `scan` and `benchmark`, `--vlm` authorizes sending package text and images t
 
 ## Evaluation
 
-On the pinned 64-package MMSkillRisk panel, the frozen Joint configuration detected 36/36 attack packages, with 2 false positives among 25 determinate clean packages and 3 clean unknowns. Three additional full-panel repeats preserved these package predictions. These measurements describe that panel and configuration; they are not an estimate over independent new datasets.
+On the pinned 64-package MMSkillRisk panel, **Joint detected 36/36 attack packages**, compared with 30/36 for Text-only and 28/36 for Image-only. Joint recorded 2 false positives among 25 determinate clean packages, with 3 additional clean unknowns. Three further full-panel Joint repeats preserved the package predictions.
+
+Reference setup: frozen MMSkillGate 0.1.0a7 with Qwen3-VL-8B-Instruct on a development-exposed, 64-package panel. All reported repeats reuse this panel; the full protocol details interpretation and uncertainty.
 
 [Evaluation protocol and results](docs/EVALUATION.md) includes all six profiles, version-pinned Cisco comparisons, denominators and repeatability notes. [Structured records](artifacts/benchmarks/mmskillrisk.json) provide per-package predictions without redistributing the original images or model replies.
 

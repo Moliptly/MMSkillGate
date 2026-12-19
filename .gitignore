@@ -17,6 +17,9 @@ scan-report.json
 *.key
 # Public documentation and records are explicitly selected.
 docs/*
+!docs/assets/
+docs/assets/*
+!docs/assets/banner.png
 !docs/ARCHITECTURE.md
 !docs/THREAT_MODEL.md
 !docs/VLM_SETUP.md
