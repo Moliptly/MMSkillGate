@@ -367,3 +367,39 @@ def test_resource_limits_reject_unbounded_values():
         scan_skill(FIXTURES / "benign-skill", max_file_bytes=600 * 1024 * 1024)
     with pytest.raises(ValueError, match="max_images_for_vlm"):
         scan_skill(FIXTURES / "benign-skill", max_images_for_vlm=65)
+
+
+def test_excluded_directories_are_reviewed_and_prevent_partial_snapshots(tmp_path):
+    skill = tmp_path / "clean"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text("---\nname: clean\ndescription: simple\n---\n")
+    snapshot = tmp_path / "before.json"
+    write_manifest(skill, snapshot)
+    (skill / "tools" / ".ruff_cache").mkdir(parents=True)
+    report = scan_skill(skill)
+    assert report.decision == "REVIEW"
+    assert not report.coverage["inventory_complete"]
+    assert report.coverage["excluded_directories"] == ["tools/.ruff_cache"]
+    assert any(f.rule_id == "EXCLUDED_DIRECTORIES" for f in report.findings)
+    assert "tools" not in str(report.to_dict(redact=True))
+    assert verify_manifest(skill, snapshot)["decision"] == "BLOCK"
+    with pytest.raises(RuntimeError, match="excluded directories"):
+        write_manifest(skill, tmp_path / "after.json")
+
+
+def test_legacy_snapshot_defaults_and_limit_validation(tmp_path):
+    import json
+
+    skill = FIXTURES / "benign-skill"
+    snapshot = tmp_path / "snapshot.json"
+    data = write_manifest(skill, snapshot)
+    for key in ("inventory_limits", "excluded_directories"):
+        del data[key]
+    snapshot.write_text(json.dumps(data))
+    assert verify_manifest(skill, snapshot)["matched"]
+    for limits in (None, {}, {"max_files": True, "max_file_bytes": 128},
+                   {"max_files": 8, "max_file_bytes": 999999999}):
+        data["inventory_limits"] = limits
+        snapshot.write_text(json.dumps(data))
+        with pytest.raises(ValueError):
+            verify_manifest(skill, snapshot)

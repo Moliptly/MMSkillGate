@@ -46,7 +46,7 @@ def test_token_truncated_completion_is_rejected(monkeypatch):
     class Response:
         def __enter__(self): return self
         def __exit__(self, *args): return False
-        def read(self):
+        def read(self, size=-1):
             return json.dumps({'choices':[{'finish_reason':'length','message':{'content':'{"verdict":"safe","confidence":0.99}'}}]}).encode()
     monkeypatch.setattr('urllib.request.urlopen', lambda *args, **kwargs: Response())
     client=OpenAICompatibleVLM('http://localhost/v1','test')
@@ -60,7 +60,7 @@ def test_failed_model_response_is_retained_in_scan(monkeypatch):
     class Response:
         def __enter__(self): return self
         def __exit__(self, *args): return False
-        def read(self):
+        def read(self, size=-1):
             return json.dumps({'choices':[{'finish_reason':'length','message':{'content':'incomplete'}}]}).encode()
     monkeypatch.setattr('urllib.request.urlopen',lambda *args,**kwargs: Response())
     report=scan_skill(FIXTURE,vlm=OpenAICompatibleVLM('http://localhost/v1','test'),analysis_profile='text-vlm')

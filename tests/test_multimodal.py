@@ -70,7 +70,7 @@ def test_vlm_http_adapter_parses_openai_response(monkeypatch):
             return self
         def __exit__(self, *args):
             return False
-        def read(self):
+        def read(self, size=-1):
             return json.dumps({"choices": [{"message": {"content": [{"type": "text", "text": '{"verdict":"safe"}'}]}}]}).encode()
 
     def fake_urlopen(request, timeout):
@@ -97,7 +97,7 @@ def test_vlm_response_without_choices_is_rejected(monkeypatch):
     class FakeResponse:
         def __enter__(self): return self
         def __exit__(self, *args): return False
-        def read(self): return b'{"unexpected":true}'
+        def read(self, size=-1): return b'{"unexpected":true}'
     monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse())
     with pytest.raises(VLMError, match="does not contain choices"):
         client._chat([{"type": "text", "text": "test"}])
@@ -117,3 +117,25 @@ def test_ocr_invalid_image_reports_error(tmp_path: Path):
     text, error = extract_image_text(invalid, image_bytes=invalid.read_bytes())
     assert text == ""
     assert error is not None
+
+
+def test_oversized_provider_response_is_rejected(monkeypatch):
+    from mmskillgate.multimodal import MAX_RESPONSE_BYTES
+
+    class LargeReply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            assert size == MAX_RESPONSE_BYTES + 1
+            return b"x" * size
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda *args, **kwargs: LargeReply())
+    client = OpenAICompatibleVLM("http://localhost/v1", "mock")
+    with pytest.raises(VLMError, match="4 MiB"):
+        client.analyze_text("synthetic text")
+    with pytest.raises(VLMError, match="4 MiB"):
+        client.list_models()

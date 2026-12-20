@@ -147,3 +147,36 @@ def test_unknown_samples_are_not_silently_counted_as_benign():
     assert metrics["unknown_malicious"] == 1
     assert metrics["n_scored"] == 1
     assert metrics["recall_conservative_unknown_as_miss"] == 0.0
+
+
+def test_public_manifest_pin_and_format(tmp_path, monkeypatch):
+    import pytest
+    import mmskillgate.benchmark as benchmark
+
+    repo = _make_tiny_benchmark(tmp_path / "panel")
+    path = repo / "benchmark" / "manifest.json"
+    obj = json.loads(path.read_bytes())
+    monkeypatch.setattr(benchmark, "_git_commit", lambda _: benchmark.MMSKILLRISK_REFERENCE_COMMIT)
+    for kind in ("mmskillrisk-benchmark-v1", "unknown", "mmskillrisk-test-fixture-v1"):
+        obj["format"] = kind
+        path.write_text(json.dumps(obj))
+        with pytest.raises(benchmark.BenchmarkError, match="manifest or NOTICE|Unsupported benchmark format"):
+            load_mmskillrisk(repo)
+
+
+def test_benchmark_response_storage_is_opt_in(tmp_path):
+    class Client:
+        last_call_metadata = {"response": {"body": "private-body"}, "total_tokens": 42}
+
+        def analyze_text(self, text):
+            return {"verdict": "safe", "confidence": 1.0}
+
+    repo = _make_tiny_benchmark(tmp_path / "panel")
+    for include in (True, False):
+        dest = tmp_path / str(include)
+        report = run_mmskillrisk_profile(repo, profile="text-vlm", vlm=Client(),
+                                         include_raw=include, output_dir=dest)
+        assert ("private-body" in json.dumps(report)) is include
+        for item in dest.glob("*.json"):
+            assert ("private-body" in item.read_text()) is include
+            assert "total_tokens" in item.read_text()

@@ -148,3 +148,85 @@ def test_static_scan_with_vlm_flag_does_not_initialize_model(profile, monkeypatc
         pytest.fail('Static scan initialized a model')
     monkeypatch.setattr(cli.OpenAICompatibleVLM, 'from_env', forbidden)
     assert main(['scan', str(FIXTURES / 'benign-skill'), '--analysis-profile', profile, '--vlm']) == 0
+
+
+@pytest.mark.parametrize("format_name", ["json", "sarif"])
+@pytest.mark.parametrize("failed", [False, True])
+def test_export_modes_keep_private_data_out_of_shared_reports(tmp_path, monkeypatch, format_name, failed):
+    import mmskillgate.cli as cli
+
+    class Client:
+        model = "private-model-id"
+        last_call_metadata = {"response": {"choices": [{"message": {"content": "private-body"}}]},
+                              "total_tokens": 42, "request_id": "private-request-id"}
+
+        def analyze_text(self, text):
+            if failed:
+                raise ValueError("private-error")
+            return {"verdict": "suspicious", "confidence": 0.9, "summary": "private-summary",
+                    "risk_categories": ["private-category"], "evidence": ["private-evidence"]}
+
+    monkeypatch.setattr(cli.OpenAICompatibleVLM, "from_env", lambda: Client())
+    skill = tmp_path / "private-name"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text("---\nname: private-name\ndescription: synthetic\n---\nRead text.\n")
+    args = ["scan", str(skill), "--analysis-profile", "text-vlm", "--vlm", "--format", format_name]
+    code = 3 if failed else 2
+    local = tmp_path / "local.json"
+    assert main([*args, "-o", str(local)]) == code
+    assert "private-body" not in local.read_text()
+    assert "total_tokens" in local.read_text()
+    public = tmp_path / "public.json"
+    assert main([*args, "--redact", "-o", str(public)]) == code
+    text = public.read_text()
+    assert "private-" not in text and "SKILL.md" not in text and "total_tokens" not in text
+    assert ("SCAN_FAILED" if failed else "BLOCK") in text
+    if not failed:
+        assert "VLM_TEXT_ASSESSMENT" in text
+    raw = tmp_path / "raw.json"
+    status = main([*args, "--include-raw", "-o", str(raw)])
+    if format_name == "json":
+        import os
+        assert status == code and "private-body" in raw.read_text()
+        if os.name == "posix":
+            assert raw.stat().st_mode & 0o077 == 0
+        assert main([*args, "--include-raw", "-o", str(raw)]) == 3
+    else:
+        assert status == 3 and not raw.exists()
+
+
+def test_scan_custom_limits_round_trip_with_snapshot(tmp_path):
+    skill = tmp_path / "demo"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text("---\nname: demo\ndescription: simple\n---\nRead text.\n")
+    extra = skill / "extra.txt"
+    extra.write_text("x" * 160)
+    output, snapshot = tmp_path / "report.json", tmp_path / "snapshot.json"
+    assert main(["scan", str(skill), "--max-files", "3", "--max-file-bytes", "128",
+                 "--manifest-out", str(snapshot), "-o", str(output)]) == 1
+    report, manifest = json.loads(output.read_bytes()), json.loads(snapshot.read_bytes())
+    assert report["manifest"]["inventory_limits"] == manifest["inventory_limits"] == {
+        "max_files": 3, "max_file_bytes": 128}
+    assert report["root_hash"] == manifest["root_hash"]
+    assert main(["verify", str(skill), "--manifest", str(snapshot)]) == 0
+    extra.write_text("y" * 160)
+    assert main(["verify", str(skill), "--manifest", str(snapshot)]) == 2
+
+
+def test_synthetic_entry_points_use_the_same_detector(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    outputs = []
+    root = ROOT.parent
+    for script in ("run_eval.py", "run_synthetic_ablation.py"):
+        output = tmp_path / (script + ".json")
+        result = subprocess.run([sys.executable, str(root / "evals" / script), "--profiles", "rules",
+                                 "--output", str(output)], cwd=tmp_path, capture_output=True, timeout=30,
+                                env={**os.environ, "PYTHONPATH": str(root / "src")})
+        assert result.returncode == 0, result.stderr
+        outputs.append(json.loads(output.read_bytes()))
+    assert outputs[0] == outputs[1]
+    risk = next(r for r in outputs[0]["results"] if r["label"] == "malicious")
+    assert (risk["predicted"], risk["decision"], risk["matches"]) == ("benign", "REVIEW", True)

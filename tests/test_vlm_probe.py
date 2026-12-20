@@ -65,6 +65,8 @@ def test_live_openai_compatible_contract_text_and_vision_probe():
         assert _Handler.calls[1]["messages"][0]["role"] == "system"
         assert any(part.get("type") == "image_url" for part in _Handler.calls[1]["messages"][-1]["content"])
         assert result["vision_probe"]["metadata"]["total_tokens"] == 32
+        assert "response" not in result["vision_probe"]["metadata"]
+        assert "response" not in result["text_probe_metadata"]
     finally:
         server.shutdown()
         thread.join(timeout=3)

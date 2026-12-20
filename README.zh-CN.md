@@ -25,7 +25,7 @@
 
 ## 安装与快速使用
 
-需要 Python 3.10 或更新版本。可从 [Releases](https://github.com/Moliptly/MMSkillGate/releases) 下载当前 wheel，或安装源码：
+需要 Python 3.10 或更新版本。[发行页](https://github.com/Moliptly/MMSkillGate/releases) 的 wheel 提供命令行和库。以下示例使用源码中的测试样例，部分新选项需要安装 0.1.1a2 之后的开发版。
 
 ```bash
 git clone https://github.com/Moliptly/MMSkillGate.git
@@ -58,6 +58,16 @@ mmskillgate scan ./my-skill --vlm --analysis-profile joint-vlm \
 
 ## 报告与验证
 
+默认 `full` 扫描在本地执行规则和适用的 OCR。只有显式指定 `--vlm` 并配置端点后才运行模型分析，实际完成的视角见 `coverage.vlm_views_completed`。
+
+**分享报告前请使用 `--redact` 并检查结果。** 默认 JSON 和 SARIF 会去掉模型原始回复，但仍可能包含文件名、证据原文和模型摘要。精简报告保留判定、内容哈希、规则编号和部分覆盖信息。快照、评测日志及通过 `--include-raw` 保存的 JSON 需单独保管。
+
+```bash
+mmskillgate scan tests/fixtures/benign-skill --redact --format sarif -o .agent-work/demo/share.sarif
+```
+
+快照沿用扫描时的文件数量和大小上限。若扫描排除了版本控制或缓存目录，报告会列出目录，快照创建或验证将无法通过。请先导出实际要加载的文件，再重新扫描。详见[检查范围](docs/THREAT_MODEL.md)。
+
 退出码：`ALLOW=0`、`REVIEW=1`、`BLOCK=2`、`SCAN_FAILED=3`。报告包含风险证据、检查覆盖范围和内容哈希；`--format sarif` 可供 CI 工具读取。当前为预览版，适用于审查工作流；检测阴性不是加载授权，扫描器不会执行 Skill 脚本。
 
 支持独立快照、Ed25519 签名与受信公钥验证。快照和密钥应保存在 Skill 目录外。签名验证确认内容与受保护清单一致，不代表内容本身无风险。
@@ -65,6 +75,8 @@ mmskillgate scan ./my-skill --vlm --analysis-profile joint-vlm \
 ## 实验结果
 
 在固定 MMSkillRisk 的 64 包实验中，**Joint 检出 36/36 个攻击包**，Text-only 为 30/36，Image-only 为 28/36。Joint 在 25 个已判定正常包中误报 2 个，另有 3 个正常包 unknown。三次额外全量 Joint 重复保持了相同的包级预测。
+
+**人工复核工作量**也应计入评估。Joint 在 28 个正常包中自动放行 0 个、转人工复核 26 个、阻断 2 个。用已保存的 Text 和 Image 预测做逻辑或，能检出 35/36 个攻击包，正常包中有 4 个误报、4 个未知。该对照没有新增模型推理。
 
 实验配置为冻结的 MMSkillGate 0.1.0a7 与 Qwen3-VL-8B-Instruct。评测使用开发阶段已接触的固定 64 包面板，额外重复沿用同一批样本；完整协议说明适用范围、unknown 统计和不确定性。
 

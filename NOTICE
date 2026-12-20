@@ -5,6 +5,7 @@ Maintained by Moliptly. Distributed under the Apache License, Version 2.0.
 See LICENSE for the complete license terms.
 
 The distribution contains MMSkillGate source and synthetic regression fixtures.
+The license fields in synthetic Skill examples are described in tests/fixtures/README.md.
 Contributions retain their applicable copyright and attribution notices.
 Third-party dependencies are provided under their respective licenses.
 

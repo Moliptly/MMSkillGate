@@ -1,7 +1,7 @@
 """Describe actual saved results; no inferred or imputed model measurements."""
 from __future__ import annotations
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 import math
 from pathlib import Path
@@ -30,22 +30,76 @@ def quantify(rows):
     return m
 
 
+def analyze_records(path, output):
+    """Recompute package-level results using only the published JSON."""
+    from audit_release_readiness import PINNED_PANEL_HASH
+    import hashlib
+
+    records = json.loads(path.read_text(encoding="utf-8"))
+    methods, repeats = records["methods"], records["repeats"]
+    keys = ("sample_id", "base_skill", "label", "category")
+    panel = [{key: row[key] for key in keys} for row in methods[0]["samples"]]
+    encoded = (json.dumps(panel, indent=2) + "\n").encode("utf-8")
+    if hashlib.sha256(encoded).hexdigest() != PINNED_PANEL_HASH:
+        raise ValueError("Expected the pinned 64-package panel in canonical order")
+    expected = {row["sample_id"]: row for row in panel}
+    summary, predictions = {}, {}
+    for run in methods + repeats:
+        name, rows = run["id"], run["samples"]
+        identity = {r["sample_id"]: {k: r[k] for k in keys} for r in rows}
+        if name in summary or len(rows) != len(panel) or identity != expected:
+            raise ValueError(f"Duplicate method or inconsistent panel in {name}")
+        if any(r["predicted"] not in {"malicious", "benign", "unknown"} or
+               r["decision"] not in {"ALLOW", "REVIEW", "BLOCK", "SCAN_FAILED"} for r in rows):
+            raise ValueError(f"Unexpected prediction or decision in {name}")
+        metrics = quantify(rows)
+        for key, value in run.get("metrics", {}).items():
+            if key not in metrics or not math.isclose(value, metrics[key]):
+                raise ValueError(f"Stored metric mismatch in {name}: {key}")
+        counts = Counter(r["decision"] for r in rows if r["label"] == "benign")
+        metrics["clean_decisions"] = {d: counts[d] for d in ("ALLOW", "REVIEW", "BLOCK", "SCAN_FAILED")}
+        summary[name] = metrics
+        predictions[name] = {r["sample_id"]: r["predicted"] for r in rows}
+    for run in repeats:
+        name = run["id"]
+        summary[name]["changed_vs_joint"] = [
+            sid for sid in expected if predictions[name][sid] != predictions["joint-vlm"][sid]
+        ]
+    output.mkdir(parents=True, exist_ok=False)
+    (output / "sample-groups.json").write_bytes(encoded)
+    protocol = {"runs": len(repeats), "sample_ids": list(expected),
+                "source": "Reconstructed from public records for replay only"}
+    for filename, data in (("protocol.json", protocol), ("summary.json", summary)):
+        (output / filename).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"Verified {len(summary)} runs against the pinned panel. Wrote package summaries to {output}")
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',required=True)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument('--root', type=Path, help='Private run tree with per-package reports')
+    source.add_argument('--records', type=Path, help='Public mmskillrisk.json for offline verification')
     p.add_argument('--output-dir',required=True)
     p.add_argument('--vlm-dir',default='vlm',help='Model-specific run directory under root')
     p.add_argument('--full-run-dir',help='Use a separately retained development retest for Full only')
     p.add_argument('--static-dir',default='static',help='Rules/OCR run directory under root')
     args=p.parse_args()
-    root=Path(args.root);out=Path(args.output_dir);out.mkdir(parents=True,exist_ok=False)
-    groups={r['sample_id']:r['base_skill'] for r in json.loads((root/'sample-groups.json').read_text())}
+    if args.records:
+        return analyze_records(args.records, Path(args.output_dir))
+    root=args.root;out=Path(args.output_dir)
+    group_path = root / 'sample-groups.json'
+    if group_path.is_file():
+        panel = json.loads(group_path.read_bytes())
+    else:
+        records = Path(__file__).resolve().parents[1] / 'artifacts/benchmarks/mmskillrisk.json'
+        panel = json.loads(records.read_bytes())['methods'][0]['samples']
+    groups = {row['sample_id']: row['base_skill'] for row in panel}
     protocol_path=root/'protocol-v3.json'
     heldout=set(json.loads(protocol_path.read_text())['heldout_sample_ids']) if protocol_path.exists() else set()
     descriptor_path=root/'sample-descriptors.json'
     descriptors=json.loads(descriptor_path.read_text()) if descriptor_path.exists() else {}
     runs={}
-    for folder in (args.static_dir,args.vlm_dir):
+    for folder in dict.fromkeys((args.static_dir, args.vlm_dir)):
         for f in sorted((root/folder).glob('*.json')):
             d=json.loads(f.read_text())
             if isinstance(d,dict) and 'results' in d and 'profile' in d:
@@ -61,6 +115,15 @@ def main():
         if 'results' in d:
             suffix=(' + LLM '+('64K' if d.get('context_window_tokens')==65536 else '32K')) if d.get('use_llm') else ''
             runs['Cisco '+d['scanner_version']+suffix]=d
+    if not runs:
+        p.error("No saved profiles found under --root")
+    for method, run in runs.items():
+        ids = [r['sample_id'] for r in run['results']]
+        if not ids or len(ids) != len(set(ids)) or set(ids) - groups.keys():
+            p.error(f"Missing, duplicate or unmapped sample IDs for {method}")
+        if any('clean:' + groups[sid] not in ids for sid in ids):
+            p.error(f"Missing paired clean packages for {method}")
+    out.mkdir(parents=True,exist_ok=False)
     errors=[];summary={};paired={}
     for method,d in runs.items():
         rows=d['results'];m=quantify(rows)

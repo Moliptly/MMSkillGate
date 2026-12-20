@@ -30,6 +30,9 @@ class InventoryResult:
     issues: list[dict[str, str]]
     root_hash: str
     errors: list[str]
+    max_files: int
+    max_file_bytes: int
+    excluded_directories: list[str]
 
 
 MAX_FILE_BYTES = 12 * 1024 * 1024
@@ -140,9 +143,9 @@ def _media_type(path: Path) -> str:
 
 
 def inventory_skill(root: str | Path, *, max_files: int = 2000, max_file_bytes: int = MAX_FILE_BYTES) -> InventoryResult:
-    if max_files < 1 or max_files > 100_000:
+    if type(max_files) is not int or not 1 <= max_files <= 100_000:
         raise ValueError("max_files must be between 1 and 100000")
-    if max_file_bytes < 1 or max_file_bytes > MAX_HASH_BYTES:
+    if type(max_file_bytes) is not int or not 1 <= max_file_bytes <= MAX_HASH_BYTES:
         raise ValueError(f"max_file_bytes must be between 1 and {MAX_HASH_BYTES}")
     root_path = Path(root).expanduser().resolve(strict=True)
     if not root_path.is_dir():
@@ -151,6 +154,7 @@ def inventory_skill(root: str | Path, *, max_files: int = 2000, max_file_bytes: 
     records: list[FileRecord] = []
     issues: list[dict[str, str]] = []
     errors: list[str] = []
+    excluded_directories: list[str] = []
     visited = 0
 
     def _walk_error(exc: OSError) -> None:
@@ -161,8 +165,6 @@ def inventory_skill(root: str | Path, *, max_files: int = 2000, max_file_bytes: 
         kept_dirs: list[str] = []
         for dirname in sorted(dirs):
             child = current_path / dirname
-            if dirname in SKIP_DIRS:
-                continue
             if child.is_symlink():
                 rel = child.relative_to(root_path).as_posix()
                 try:
@@ -171,6 +173,9 @@ def inventory_skill(root: str | Path, *, max_files: int = 2000, max_file_bytes: 
                     issues.append({"rule_id": "PATH_SYMLINK", "path": rel, "message": "Directory symlink was not followed."})
                 except OSError as exc:
                     errors.append(f"Could not inspect directory symlink {rel}: {exc}")
+                continue
+            if dirname in SKIP_DIRS:
+                excluded_directories.append(child.relative_to(root_path).as_posix())
                 continue
             kept_dirs.append(dirname)
         dirs[:] = kept_dirs
@@ -211,7 +216,8 @@ def inventory_skill(root: str | Path, *, max_files: int = 2000, max_file_bytes: 
         for item in records
     ]
     root_hash = sha256_bytes(json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
-    return InventoryResult(root_path, records, issues, root_hash, errors)
+    return InventoryResult(root_path, records, issues, root_hash, errors,
+                           max_files, max_file_bytes, excluded_directories)
 
 
 def snapshot_dict(inventory: InventoryResult) -> dict:
@@ -219,5 +225,7 @@ def snapshot_dict(inventory: InventoryResult) -> dict:
         "schema_version": "1.0",
         "algorithm": "sha256-path-content-v1",
         "root_hash": inventory.root_hash,
+        "inventory_limits": {"max_files": inventory.max_files, "max_file_bytes": inventory.max_file_bytes},
+        "excluded_directories": inventory.excluded_directories,
         "files": [record.to_dict() for record in inventory.records],
     }

@@ -26,6 +26,7 @@ def main():
     p.add_argument('--selection', help='Frozen JSON with sample_ids; omit for all 64 packages')
     p.add_argument('--profiles', nargs='+', choices=tuple(ANALYSIS_PROFILES), default=['rules','ocr','text-vlm','image-vlm','joint-vlm','full'])
     p.add_argument('--vlm', action='store_true', help='Authorize model requests containing package text and images')
+    p.add_argument('--include-raw', action='store_true', help='Retain model replies for private request-level analysis')
     p.add_argument('--max-images', type=int, default=16)
     p.add_argument('--max-text-chars', type=int, default=30000)
     p.add_argument('--workers', type=int, default=4)
@@ -34,7 +35,7 @@ def main():
     if requests_model and not args.vlm:
         p.error('VLM profiles require --vlm to authorize sending package text and images')
     destination = Path(args.output_dir)
-    destination.mkdir(parents=True, exist_ok=False)
+    destination.mkdir(mode=0o700, parents=True, exist_ok=False)
     samples, dataset = load_mmskillrisk(args.repo_root)
     ids = json.loads(Path(args.selection).read_text())['sample_ids'] if args.selection else [s.sample_id for s in samples]
     vlm = OpenAICompatibleVLM.from_env() if requests_model else None
@@ -44,7 +45,7 @@ def main():
     source = package_root.parent
     metadata = {'started_at':datetime.now(timezone.utc).isoformat(), 'python':sys.version,
         'platform':platform.platform(), 'command':sys.argv, 'dataset':dataset,
-        'sample_ids':ids, 'prompt_version':PROMPT_VERSION,
+        'sample_ids':ids, 'prompt_version':PROMPT_VERSION, 'include_raw':args.include_raw,
         'model':getattr(vlm,'model',None), 'endpoint':getattr(vlm,'api_root',None),
         'max_images':args.max_images, 'max_text_chars':args.max_text_chars, 'workers':args.workers,
         'temperature':0, 'max_tokens':900,
@@ -59,7 +60,8 @@ def main():
         print('START',profile,flush=True)
         result = run_mmskillrisk_profile(args.repo_root,profile=profile,vlm=vlm,
             sample_ids=ids,output_dir=destination/'raw'/profile,
-            max_images_for_vlm=args.max_images,max_text_chars=args.max_text_chars,workers=args.workers)
+            max_images_for_vlm=args.max_images,max_text_chars=args.max_text_chars,workers=args.workers,
+            include_raw=args.include_raw)
         save(destination/(profile+'.json'),result)
         runs[profile]=result
         print('DONE',profile,json.dumps(result['metrics']),flush=True)

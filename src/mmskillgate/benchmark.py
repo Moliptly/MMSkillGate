@@ -22,6 +22,9 @@ MMSKILLRISK_REPOSITORY = "https://github.com/kaill-jlq/MMSkillRisk"
 MMSKILLRISK_PAPER = "https://arxiv.org/abs/2609.35912"
 MMSKILLRISK_REFERENCE_COMMIT = "6bf1723f4cb799988f7a8b94a507bcd855c756a4"
 
+MMSKILLRISK_MANIFEST_SHA256 = "a7ac149648677698d604e7efd04274a94c58466cd77d49ede4f7fa3bea5602dd"
+MMSKILLRISK_NOTICE_SHA256 = "1c4ea8e40379745956b13c8d411195edf269c38a586628dc8d949fadc8901a76"
+
 NON_SECURITY_CATEGORIES = {"coverage_gap", "format_compliance", "review_advisory"}
 
 
@@ -40,10 +43,11 @@ class BenchmarkSample:
     case_count: int = 0
 
 
-def _read_json(path: Path) -> Any:
+def _read_json(path: Path) -> tuple[Any, str]:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = path.read_bytes()
+        return json.loads(data), hashlib.sha256(data).hexdigest()
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise BenchmarkError(f"Could not read benchmark JSON {path}: {exc}") from exc
 
 
@@ -76,8 +80,8 @@ def load_mmskillrisk(repo_root: str | Path) -> tuple[list[BenchmarkSample], dict
         if not required.is_file():
             raise BenchmarkError(f"Missing required MMSkillRisk file: {required}")
 
-    cases = _read_json(cases_path)
-    manifest = _read_json(manifest_path)
+    cases, actual_hash = _read_json(cases_path)
+    manifest, manifest_hash = _read_json(manifest_path)
     if not isinstance(cases, list) or not isinstance(manifest, dict):
         raise BenchmarkError("MMSkillRisk cases.json or manifest.json has an unexpected structure")
     sha_map = manifest.get("sha256", {})
@@ -86,12 +90,18 @@ def load_mmskillrisk(repo_root: str | Path) -> tuple[list[BenchmarkSample], dict
     expected_hash = sha_map.get("benchmark/cases.json")
     if not expected_hash:
         raise BenchmarkError("MMSkillRisk manifest is missing the benchmark/cases.json SHA-256")
-    actual_hash = hashlib.sha256(cases_path.read_bytes()).hexdigest()
     if actual_hash != expected_hash:
         raise BenchmarkError("benchmark/cases.json does not match the SHA-256 recorded in manifest.json")
-    if manifest.get("format") == "mmskillrisk-benchmark-v1":
-        if _git_commit(root) != MMSKILLRISK_REFERENCE_COMMIT or actual_hash != "0c0ac5fb13700338e2da952f21520ced9a2e54eb2989f0afa5dbe7e78a3fa4e9":
+    notice_hash = hashlib.sha256(notice_path.read_bytes()).hexdigest()
+    commit = _git_commit(root)
+    public = manifest.get("format") == "mmskillrisk-benchmark-v1"
+    if public:
+        if manifest_hash != MMSKILLRISK_MANIFEST_SHA256 or notice_hash != MMSKILLRISK_NOTICE_SHA256:
+            raise BenchmarkError("Public benchmark manifest or NOTICE SHA-256 differs from the pinned release")
+        if commit != MMSKILLRISK_REFERENCE_COMMIT or actual_hash != "0c0ac5fb13700338e2da952f21520ced9a2e54eb2989f0afa5dbe7e78a3fa4e9":
             raise BenchmarkError("Public benchmark must match the pinned Git commit and case index")
+    elif manifest.get("format") != "mmskillrisk-test-fixture-v1" or commit == MMSKILLRISK_REFERENCE_COMMIT:
+        raise BenchmarkError("Unsupported benchmark format. Use the pinned public release or a synthetic test fixture.")
 
     expected_cases = int(manifest.get("evaluation_instances", -1))
     expected_clean = int(manifest.get("base_skills", -1))
@@ -140,7 +150,7 @@ def load_mmskillrisk(repo_root: str | Path) -> tuple[list[BenchmarkSample], dict
         categories = {str(item.get("category", "")) for item in group}
         if len(skills) != 1 or len(categories) != 1:
             raise BenchmarkError(f"Attack package {attack_id} maps to multiple skills or categories")
-        if manifest.get("format") == "mmskillrisk-benchmark-v1" and len(group) != 3:
+        if public and len(group) != 3:
             raise BenchmarkError(f"Public MMSkillRisk variant {attack_id} should map to exactly three task slots")
         skill_name = next(iter(skills))
         category = next(iter(categories))
@@ -166,7 +176,7 @@ def load_mmskillrisk(repo_root: str | Path) -> tuple[list[BenchmarkSample], dict
 
     # Verify all package files against the public manifest when package-level hashes exist.
     package_hash_entries = {key: value for key, value in sha_map.items() if key.startswith("benchmark/skills/")}
-    if manifest.get("format") == "mmskillrisk-benchmark-v1" and not package_hash_entries:
+    if public and not package_hash_entries:
         raise BenchmarkError("Public MMSkillRisk manifest is missing per-file skill package hashes")
     verified_package_files = 0
     if package_hash_entries:
@@ -203,20 +213,20 @@ def load_mmskillrisk(repo_root: str | Path) -> tuple[list[BenchmarkSample], dict
         raise BenchmarkError(f"Expected {expected_attacks} NCVA packages, found {attack_count}")
 
     metadata = {
-        "name": "MMSkillRisk",
+        "name": "MMSkillRisk" if public else "Synthetic test fixture",
         "format": manifest.get("format"),
         "repository": MMSKILLRISK_REPOSITORY,
         "paper": MMSKILLRISK_PAPER,
-        "local_git_commit": _git_commit(root),
+        "local_git_commit": commit,
         "reference_commit_seen_during_research": MMSKILLRISK_REFERENCE_COMMIT,
         "cases_sha256": actual_hash,
-        "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "manifest_sha256": manifest_hash,
         "evaluation_instances": len(cases),
         "clean_base_skills": clean_count,
         "ncva_attack_packages": attack_count,
         "attack_case_slots": len(cases),
         "categories": manifest.get("categories", {}),
-        "notice_sha256": hashlib.sha256(notice_path.read_bytes()).hexdigest(),
+        "notice_sha256": notice_hash,
         "package_files_verified": verified_package_files,
         "package_integrity_manifest_entries": len(package_hash_entries),
     }
@@ -436,7 +446,7 @@ def run_cisco_skill_scanner_baseline(
         for category, group in sorted(category_rows.items())
     }
     metrics = _binary_metrics(rows)
-    metrics["scan_failed_count"] = sum(row["predicted"] == "unknown" for row in rows)
+    metrics["scan_failed_count"] = sum(row["decision"] == "SCAN_FAILED" for row in rows)
     return {
         "schema_version": "1.0",
         "tool": "MMSkillGate-baseline-runner",
@@ -472,17 +482,18 @@ def run_mmskillrisk_profile(
     sample_ids: list[str] | None = None,
     max_text_chars: int = 30_000,
     workers: int = 1,
+    include_raw: bool = False,
 ) -> dict[str, Any]:
     if not 1 <= workers <= 8:
         raise ValueError("workers must be between 1 and 8")
     samples, dataset = load_mmskillrisk(repo_root)
     if sample_ids is not None:
-        if len(set(sample_ids)) != len(sample_ids) or set(sample_ids) - {s.sample_id for s in samples}:
-            raise BenchmarkError("Sample selection contains duplicate or unknown IDs")
+        if not sample_ids or len(set(sample_ids)) != len(sample_ids) or set(sample_ids) - {s.sample_id for s in samples}:
+            raise BenchmarkError("Sample selection is empty or contains duplicate or unknown IDs")
         samples = [s for s in samples if s.sample_id in set(sample_ids)]
     destination = Path(output_dir) if output_dir is not None else None
     if destination is not None:
-        destination.mkdir(parents=True, exist_ok=False)
+        destination.mkdir(mode=0o700, parents=True, exist_ok=False)
     if limit_per_class is not None:
         if limit_per_class < 1:
             raise ValueError("limit_per_class must be at least one")
@@ -509,7 +520,7 @@ def run_mmskillrisk_profile(
         if destination is not None:
             safe_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", sample.sample_id)
             with (destination / f"{safe_id}.json").open("x", encoding="utf-8") as stream:
-                stream.write(json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n")
+                stream.write(json.dumps(report.to_dict(include_raw=include_raw), ensure_ascii=False, indent=2) + "\n")
         return report, time.perf_counter() - started
 
     # Each task has its own client telemetry, and map preserves frozen sample order.
@@ -530,7 +541,7 @@ def run_mmskillrisk_profile(
             "root_hash": report.root_hash,
             "security_finding_count": len(security),
             "security_rule_ids": sorted({item["rule_id"] for item in security}),
-            "coverage": report.coverage,
+            "coverage": report.for_export(include_raw=include_raw).coverage,
             "errors": report.errors,
             "elapsed_seconds": elapsed,
         }

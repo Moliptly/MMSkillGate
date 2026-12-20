@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .inventory import inventory_skill, snapshot_dict
+from .inventory import MAX_FILE_BYTES, inventory_skill, snapshot_dict
 
 
 def _canonical_payload(manifest: dict[str, Any]) -> bytes:
@@ -25,8 +25,13 @@ def _load_crypto():
     return serialization, Ed25519PrivateKey, Ed25519PublicKey
 
 
-def write_manifest(skill_dir: str | Path, output: str | Path, *, expected_root_hash: str | None = None) -> dict[str, Any]:
-    inventory = inventory_skill(skill_dir)
+def write_manifest(
+    skill_dir: str | Path, output: str | Path, *, expected_root_hash: str | None = None,
+    max_files: int = 2000, max_file_bytes: int = MAX_FILE_BYTES,
+) -> dict[str, Any]:
+    inventory = inventory_skill(skill_dir, max_files=max_files, max_file_bytes=max_file_bytes)
+    if inventory.excluded_directories:
+        raise RuntimeError("Cannot snapshot excluded directories. Use a clean export of the Skill.")
     if inventory.errors:
         raise RuntimeError("Cannot create an integrity snapshot from an incomplete inventory: " + "; ".join(inventory.errors))
     if expected_root_hash is not None and inventory.root_hash != expected_root_hash:
@@ -121,7 +126,11 @@ def sign_manifest(manifest_path: str | Path, private_key_path: str | Path, outpu
 
 def verify_manifest(skill_dir: str | Path, manifest_path: str | Path, public_key_path: str | Path | None = None) -> dict[str, Any]:
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
-    current_inventory = inventory_skill(skill_dir)
+    # Older snapshots used the default limits and did not record this field.
+    limits = manifest.get("inventory_limits", {"max_files": 2000, "max_file_bytes": MAX_FILE_BYTES})
+    if not isinstance(limits, dict) or set(limits) != {"max_files", "max_file_bytes"}:
+        raise ValueError("Invalid snapshot inventory_limits")
+    current_inventory = inventory_skill(skill_dir, **limits)
     current = snapshot_dict(current_inventory)
     expected_files = {item["path"]: item for item in manifest.get("files", [])}
     current_files = {item["path"]: item for item in current.get("files", [])}
@@ -133,6 +142,8 @@ def verify_manifest(skill_dir: str | Path, manifest_path: str | Path, public_key
     )
     integrity_matched = (
         not current_inventory.errors
+        and not current_inventory.excluded_directories
+        and not manifest.get("excluded_directories")
         and not (added or removed or modified)
         and current["root_hash"] == manifest.get("root_hash")
     )
@@ -187,5 +198,6 @@ def verify_manifest(skill_dir: str | Path, manifest_path: str | Path, public_key
         "removed": removed,
         "modified": modified,
         "inventory_errors": current_inventory.errors,
+        "excluded_directories": current_inventory.excluded_directories,
         "warning": warning,
     }

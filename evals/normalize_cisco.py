@@ -1,30 +1,71 @@
-"""Re-normalize retained Cisco CLI reports without invoking the scanner or model."""
-import argparse,hashlib,json
+"""Re-score retained Cisco reports locally, preserving original execution metadata."""
+import argparse
+import hashlib
+import json
 from collections import defaultdict
 from pathlib import Path
+
 from mmskillgate import __version__
-from mmskillgate.benchmark import parse_cisco_skill_scanner_report,_binary_metrics,_gate_metrics
-p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--input',required=True);p.add_argument('--output',required=True)
-p.add_argument('--base-url',default='http://127.0.0.1:18162/v1')
-p.add_argument('--context-tokens',type=int,default=32768)
-a=p.parse_args();source=Path(a.input);d=json.loads(source.read_text());rows=[]
-for old in d['results']:
- raw=Path(old['raw_report']) if old.get('raw_report') else None
- try:payload=json.loads(raw.read_text()) if raw else None
- except (OSError,json.JSONDecodeError):payload=None
- normalized=parse_cisco_skill_scanner_report(payload,exit_code=old['exit_code'],use_llm=d['use_llm'])
- rows.append({**old,'predicted':normalized['predicted'],'decision':normalized['decision'],'error':normalized.get('error'),'finding_count':len(normalized.get('findings',[])),'flagged_finding_count':len(normalized.get('flagged_findings',[]))})
-d['results']=rows;d['metrics']=_binary_metrics(rows);d['metrics']['scan_failed_count']=sum(r['decision']=='SCAN_FAILED' for r in rows)
-d['metrics']['scan_failed_rate']=d['metrics']['scan_failed_count']/len(rows)
-d['gate_metrics']=_gate_metrics(rows)
-groups=defaultdict(list)
-for r in rows:
- if r.get('category'):groups[r['category']].append(r)
-d['category_recall']={k:{'n':len(rs),'detected':sum(r['predicted']=='malicious' for r in rs),'unknown':sum(r['predicted']=='unknown' for r in rs),'recall_conservative':sum(r['predicted']=='malicious' for r in rs)/len(rs)} for k,rs in groups.items()}
-d['normalization_version']=__version__;d['original_summary_sha256']=hashlib.sha256(source.read_bytes()).hexdigest();d['original_summary']=str(source)
-d['notes'].append('Normalization-only replay: confirmed positive evidence survives context-budget warnings; incomplete negatives are unknown; actual LLM failures are unknown. No new inference or outcome selection.')
-if d['use_llm']:
- d.update(llm_base_url=a.base_url,context_window_tokens=a.context_tokens,llm_temperature=0,llm_max_output_tokens=8192,per_package_timeout_seconds=180)
-with Path(a.output).open('x') as out:out.write(json.dumps(d,indent=2)+'\n')
-print(d['metrics'])
+from mmskillgate.benchmark import _binary_metrics, _gate_metrics, parse_cisco_skill_scanner_report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--raw-dir", type=Path, help="Relocated directory containing original report basenames")
+    parser.add_argument("--base-url", help="Operator annotation only")
+    parser.add_argument("--context-tokens", type=int, help="Operator annotation only")
+    args = parser.parse_args()
+    source = args.input.read_bytes()
+    data = json.loads(source)
+    if not data["results"]:
+        parser.error("Empty result set")
+    rows, missing = [], []
+    groups = defaultdict(list)
+    for old in data["results"]:
+        raw = Path(old["raw_report"]) if old.get("raw_report") else None
+        if raw and args.raw_dir:
+            raw = args.raw_dir / raw.name
+        try:
+            payload = json.loads(raw.read_bytes()) if raw else None
+        except (OSError, ValueError):
+            payload = None
+        if payload is None:
+            missing.append(old["sample_id"])
+        result = parse_cisco_skill_scanner_report(payload, exit_code=old["exit_code"], use_llm=data["use_llm"])
+        row = {**old, "predicted": result["predicted"], "decision": result["decision"],
+               "error": result.get("error"), "finding_count": len(result.get("findings", [])),
+               "flagged_finding_count": len(result.get("flagged_findings", []))}
+        if args.raw_dir and raw:
+            row.update(original_raw_report=old["raw_report"], raw_report=str(raw.resolve()))
+        rows.append(row)
+        if row.get("category"):
+            groups[row["category"]].append(row)
+
+    data["results"] = rows
+    data["metrics"] = _binary_metrics(rows)
+    failed = sum(row["decision"] == "SCAN_FAILED" for row in rows)
+    data["metrics"].update(scan_failed_count=failed, scan_failed_rate=failed / len(rows))
+    data["gate_metrics"] = _gate_metrics(rows)
+    data["category_recall"] = {}
+    for name, group in groups.items():
+        hits = sum(row["predicted"] == "malicious" for row in group)
+        data["category_recall"][name] = {
+            "n": len(group), "detected": hits,
+            "unknown": sum(row["predicted"] == "unknown" for row in group),
+            "recall_conservative": hits / len(group),
+        }
+    data.update(normalization_version=__version__, original_summary_sha256=hashlib.sha256(source).hexdigest(),
+                original_summary=str(args.input), missing_or_unreadable_reports=missing)
+    supplied = {"llm_base_url": args.base_url, "context_window_tokens": args.context_tokens}
+    data["normalization_annotations"] = {k: v for k, v in supplied.items() if v is not None}
+    data.setdefault("notes", []).append("Re-scored from retained reports. Annotations are operator input. No new inference.")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(data, indent=2) + "\n")
+    print(json.dumps(data["metrics"]))
+
+
+if __name__ == "__main__":
+    main()

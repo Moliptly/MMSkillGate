@@ -39,7 +39,7 @@ On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell, or invoke 
 
 ## Try it locally
 
-The included text fixture requires neither a GPU nor a model service:
+Run these examples from a source checkout or unpacked source distribution. The wheel installs the CLI and library only. The text fixture runs without a GPU or model service. The development commands below include changes made after the 0.1.1a2 release.
 
 ```bash
 mkdir -p .agent-work/demo
@@ -49,7 +49,15 @@ mmskillgate verify tests/fixtures/benign-skill \
   --manifest .agent-work/demo/skill.snapshot.json
 ```
 
-Choose new output names when repeating snapshot creation. JSON reports include the findings, coverage and content hash. `--format sarif` produces SARIF 2.1.0.
+Use a new name for each snapshot. The default `full` scan runs local rules and OCR where applicable. Model views require `--vlm` and a configured endpoint. Inspect `coverage.vlm_views_completed` to see what actually ran.
+
+**Before sharing a report**, use `--redact` with JSON or SARIF and review the remaining decision, content hash, rule IDs and coverage. Default reports omit raw model replies but can include file paths, source excerpts and model summaries. Keep snapshots and experiment logs private.
+
+```bash
+mmskillgate scan tests/fixtures/benign-skill --redact --format sarif -o .agent-work/demo/share.sarif
+```
+
+Snapshots reuse the scan's file limits. If version-control or cache directories are excluded, review a clean export before creating a snapshot. See [scope and verification](docs/THREAT_MODEL.md).
 
 | Exit | Decision | Meaning |
 |---:|---|---|
@@ -78,7 +86,9 @@ For `scan` and `benchmark`, `--vlm` authorizes sending package text and images t
 
 On the pinned 64-package MMSkillRisk panel, **Joint detected 36/36 attack packages**, compared with 30/36 for Text-only and 28/36 for Image-only. Joint recorded 2 false positives among 25 determinate clean packages, with 3 additional clean unknowns. Three further full-panel Joint repeats preserved the package predictions.
 
-Reference setup: frozen MMSkillGate 0.1.0a7 with Qwen3-VL-8B-Instruct on a development-exposed, 64-package panel. All reported repeats reuse this panel; the full protocol details interpretation and uncertainty.
+**Review workload.** Of 28 clean packages, Joint sent 26 to manual review, blocked 2 and automatically allowed none. A post-hoc logical OR of the Text and Image predictions detected 35/36 attacks with 4 false positives and 4 unknowns on clean packages. This comparison uses saved predictions.
+
+The reference setup used frozen MMSkillGate 0.1.0a7 with Qwen3-VL-8B-Instruct on a development-exposed, 64-package panel. All reported repeats reuse this panel; the full protocol details interpretation and uncertainty.
 
 [Evaluation protocol and results](docs/EVALUATION.md) includes all six profiles, version-pinned Cisco comparisons, denominators and repeatability notes. [Structured records](artifacts/benchmarks/mmskillrisk.json) provide per-package predictions without redistributing the original images or model replies.
 

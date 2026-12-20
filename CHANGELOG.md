@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1a3.dev0 — Unreleased
+
+- Retain just the configured text prefix for model analysis and reject HTTP responses larger than 4 MiB.
+- Omit raw provider replies from default reports. Use `scan --redact` for a minimal JSON or SARIF export and `--include-raw` for private JSON evidence.
+- Carry scan limits through snapshot export and verification. Excluded directories now require review and prevent snapshot creation or successful verification.
+- Verify the public benchmark manifest and NOTICE, add offline metric and OR replay, and distinguish unknown predictions from failed scans.
+- Use one synthetic regression runner with separate expectations for detector predictions and operational decisions. The Bash experiment wrapper now requires explicit `--vlm`.
+
 ## 0.1.1a2 — 2026-12-19
 
 - Ship self-contained source distributions with evaluation helpers and synthetic test fixtures; validate release contents in CI.

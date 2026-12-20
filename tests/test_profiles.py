@@ -80,3 +80,24 @@ def test_rules_profile_with_configured_vlm_does_not_silently_skip_semantic_views
     assert fake.text_calls == fake.image_calls == fake.joint_calls == 0
     assert report.decision == "REVIEW"
     assert any(item.rule_id == "IMAGE_SEMANTIC_REVIEW_REQUIRED" for item in report.findings)
+
+
+def test_text_context_preserves_order_and_reports_exact_truncation(tmp_path):
+    class Client:
+        def analyze_text(self, text):
+            self.text = text
+            return {"verdict": "safe", "confidence": 0.99}
+
+    skill = tmp_path / "multi"
+    skill.mkdir()
+    inputs = {"SKILL.md": "---\nname: multi\ndescription: simple\n---\n", "a.txt": "片段", "b.txt": "end"}
+    for name, content in inputs.items():
+        (skill / name).write_bytes(content.encode())
+    expected = "\n\n".join(f"[{name}]\n{content}" for name, content in inputs.items())
+    client = Client()
+    limit = len(expected) - 4
+    report = scan_skill(skill, analysis_profile="text-vlm", vlm=client, max_text_chars=limit)
+    assert client.text == expected[:limit]
+    finding = next(f for f in report.findings if f.rule_id == "VLM_TEXT_LIMIT_REACHED")
+    assert finding.metadata == {"original_chars": len(expected), "analyzed_chars": limit}
+    assert report.coverage["image_modalities"] == report.coverage["joint_modalities"] == []

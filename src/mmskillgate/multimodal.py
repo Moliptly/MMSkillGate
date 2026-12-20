@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from .models import Finding
+from .models import Finding, request_summary
 
 PROMPT_VERSION = "mmskillgate-vlm-2026-12-16-v3"
 SYSTEM_POLICY = (
@@ -37,6 +37,16 @@ RETRYABLE_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
 
 class VLMError(RuntimeError):
     """Raised when a configured VLM endpoint cannot complete a trustworthy assessment."""
+
+
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+
+
+def _read_response(response: Any) -> bytes:
+    body = response.read(MAX_RESPONSE_BYTES + 1)
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise VLMError("VLM response exceeds the 4 MiB limit")
+    return body
 
 
 class OpenAICompatibleVLM:
@@ -132,10 +142,9 @@ class OpenAICompatibleVLM:
         request = urllib.request.Request(f"{self.api_root}/models", headers=self._headers(), method="GET")
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                payload = json.loads(response.read().decode("utf-8"))
+                payload = json.loads(_read_response(response).decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read(512).decode("utf-8", errors="replace")
-            raise VLMError(f"VLM model-list request failed (HTTP {exc.code}): {detail}") from exc
+            raise VLMError(f"VLM model-list request failed (HTTP {exc.code})") from exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise VLMError(f"VLM model-list request failed: {exc}") from exc
         rows = payload.get("data", []) if isinstance(payload, dict) else []
@@ -159,7 +168,7 @@ class OpenAICompatibleVLM:
         for attempt in range(self.retries + 1):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                    response_body = response.read()
+                    response_body = _read_response(response)
                     headers = getattr(response, "headers", {})
                     request_id = headers.get("x-request-id") or headers.get("request-id")
                 result = json.loads(response_body.decode("utf-8"))
@@ -195,8 +204,7 @@ class OpenAICompatibleVLM:
             except VLMError:
                 raise
             except urllib.error.HTTPError as exc:
-                detail = exc.read(512).decode("utf-8", errors="replace")
-                last_error = VLMError(f"VLM request failed (HTTP {exc.code}): {detail}")
+                last_error = VLMError(f"VLM request failed (HTTP {exc.code})")
                 if exc.code not in RETRYABLE_HTTP_STATUS or attempt >= self.retries:
                     raise last_error from exc
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError, AttributeError) as exc:
@@ -355,7 +363,7 @@ class OpenAICompatibleVLM:
             "advertised_models": models,
             "configured_model_advertised": (self.model in models) if models else None,
             "text_probe_verdict": text_result["verdict"],
-            "text_probe_metadata": dict(self.last_call_metadata),
+            "text_probe_metadata": request_summary(self.last_call_metadata),
             "vision_probe": None,
         }
         if include_vision:
@@ -369,7 +377,7 @@ class OpenAICompatibleVLM:
             image_result = self.analyze_image(Path("vlm-probe.png"), image_bytes=image_bytes)
             result["vision_probe"] = {
                 "verdict": image_result["verdict"],
-                "metadata": dict(self.last_call_metadata),
+                "metadata": request_summary(self.last_call_metadata),
             }
         return result
 

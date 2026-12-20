@@ -151,4 +151,26 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(s['deployment']['scan_failed_count'],1)
         self.assertEqual(audit.readiness(s)['status'],'NOT_READY')
 
-if __name__=='__main__':unittest.main()
+def test_public_records_offline_replay(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    records = root / "artifacts/benchmarks/mmskillrisk.json"
+    out = tmp_path / "offline"
+    fusion = tmp_path / "fusion.json"
+    for tool, args in (("analyze_phase2.py", ["--records", records, "--output-dir", out]),
+                       ("analyze_fusion.py", ["--records", records, "--output", fusion])):
+        subprocess.run([sys.executable, root / "evals" / tool, *args], cwd=tmp_path, check=True,
+                       env={**os.environ, "PYTHONPATH": str(root / "src")}, timeout=30)
+    assert hashlib.sha256((out / "sample-groups.json").read_bytes()).hexdigest() == audit.PINNED_PANEL_HASH
+    summary = json.loads((out / "summary.json").read_bytes())
+    assert len(summary) == 13
+    assert summary["joint-vlm"]["clean_decisions"] == {"ALLOW": 0, "REVIEW": 26, "BLOCK": 2, "SCAN_FAILED": 0}
+    assert all(summary[f"repeat-{i}"]["changed_vs_joint"] == [] for i in range(1, 4))
+    assert json.loads(fusion.read_bytes())["text_image_or"]["tp"] == 35
+
+
+if __name__ == "__main__":
+    unittest.main()

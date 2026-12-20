@@ -30,6 +30,18 @@ mmskillgate benchmark mmskillrisk --repo-root .agent-work/MMSkillRisk \
 
 Package text and images may contain confidential data. Use an approved local or remote endpoint and its applicable retention policy. The report includes the model ID, prompt version, input limits and request telemetry. Invalid or truncated responses are not converted into safe outcomes.
 
+## Report handling
+
+Text sent to the model can include configuration files such as `.env` and `.properties` as well as SKILL.md. Check the package for sensitive material before authorizing transfer. Report export options affect local output only.
+
+| Intended use | Command or API | Contents |
+|---|---|---|
+| Local triage | `scan`, `report.to_dict()`, `report_to_sarif(report)` | Evidence, file names, errors, model summaries and request metrics. Raw reply bodies are omitted for successful and failed calls. |
+| Sharing after review | `scan --redact`, `report.to_dict(redact=True)`, `report_to_sarif(report, redact=True)` | Decision, scanner version, content fingerprint, rule identifiers and limited coverage. The hash can identify a known package. |
+| Private evidence | `scan --include-raw -o private.json`, `report.to_dict(include_raw=True)` | Detailed JSON including available provider replies. Choose a new output file in a private directory. Without `-o`, the raw JSON goes to standard output. |
+
+The in-memory report and client metadata can retain full replies. Use the export methods instead of serializing these objects directly. `--redact` cannot be combined with `--include-raw`. Snapshots created with `--manifest-out` are separate files and retain their file lists and creation paths. Benchmark summaries, error logs, probe results and shell output are private diagnostics. The evaluation runner takes a separate `--include-raw` opt-in for request-level replay.
+
 ## Analysis views and limits
 
 Text uses package text; Image uses a single image; Joint combines the text with the current image. Full includes the configured static/OCR and model stages, with untrusted OCR evidence in its contextual pass. Choose the profile for the review task; each image is assessed separately.

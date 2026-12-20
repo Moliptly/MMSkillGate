@@ -65,7 +65,11 @@ def scan_skill(
     root = inventory.root
     errors = list(inventory.errors)
     findings: list[Finding] = []
-    text_by_path: dict[str, str] = {}
+    # Keep the same ordered context prefix without caching every decoded text file.
+    context_parts: list[str] = []
+    context_chars = 0
+    has_text = False
+    effective_text_limit = min(max_text_chars, getattr(vlm, "max_text_chars", max_text_chars))
     image_ocr: dict[str, str] = {}
     image_items: list[tuple[Path, bytes]] = []
     scan_counts = {
@@ -88,6 +92,12 @@ def scan_skill(
     if requires_vlm and vlm is None:
         errors.append(f"Analysis profile '{analysis_profile}' requires a configured VLM endpoint.")
 
+    if inventory.excluded_directories:
+        findings.append(Finding(
+            rule_id="EXCLUDED_DIRECTORIES", severity="MEDIUM", category="coverage_gap", modality="package",
+            file_path=None, message="Version-control or cache directories were excluded from the inventory.",
+            recommendation="Review a clean export containing only the files that will be loaded.",
+        ))
     for issue in inventory.issues:
         if issue["rule_id"] == "PATH_SYMLINK":
             findings.append(Finding(
@@ -142,7 +152,14 @@ def scan_skill(
                 continue
             if record.kind == "text":
                 content = file_bytes.decode("utf-8", errors="replace")
-                text_by_path[record.path] = content
+                has_text = has_text or bool(content.strip())
+                if requested_vlm_views.intersection({"text", "joint"}):
+                    header = ("\n\n" if context_chars else "") + f"[{record.path}]\n"
+                    for part in (header, content):
+                        remaining = effective_text_limit - context_chars
+                        if remaining > 0:
+                            context_parts.append(part[:remaining])
+                        context_chars += len(part)
                 scan_counts["text_files"] += 1
                 if use_static_text:
                     findings.extend(scan_text(content, file_path=record.path, modality="text"))
@@ -190,16 +207,14 @@ def scan_skill(
 
     if vlm is not None and requested_vlm_views:
         try:
-            all_text_full = "\n\n".join(f"[{path}]\n{text}" for path, text in text_by_path.items())
-            effective_text_limit = min(max_text_chars, getattr(vlm, "max_text_chars", max_text_chars))
-            all_text = all_text_full[:effective_text_limit]
-            if len(all_text_full) > effective_text_limit and requested_vlm_views.intersection({"text", "joint"}):
+            all_text = "".join(context_parts)
+            if context_chars > effective_text_limit:
                 findings.append(Finding(
                     rule_id="VLM_TEXT_LIMIT_REACHED", severity="MEDIUM", category="coverage_gap", modality="text",
                     file_path=None,
                     message=f"VLM text context was truncated to {effective_text_limit} characters.",
                     recommendation="Increase --max-text-chars or split the skill into independently reviewed resources.",
-                    metadata={"original_chars": len(all_text_full), "analyzed_chars": effective_text_limit},
+                    metadata={"original_chars": context_chars, "analyzed_chars": effective_text_limit},
                 ))
 
             def record_vlm_call(view: str, file_path: str | None) -> None:
@@ -272,7 +287,10 @@ def scan_skill(
     final_inventory_complete = False
     try:
         final_inventory = inventory_skill(root, max_files=max_files, max_file_bytes=max_file_bytes)
-        final_inventory_complete = not final_inventory.errors and final_inventory.root_hash == inventory.root_hash
+        final_inventory_complete = (
+            not final_inventory.errors and final_inventory.root_hash == inventory.root_hash
+            and final_inventory.excluded_directories == inventory.excluded_directories
+        )
         if not final_inventory_complete:
             errors.append("Skill package changed during scan or the final inventory was incomplete; discard this report and retry.")
     except Exception as exc:
@@ -296,12 +314,13 @@ def scan_skill(
         "analysis_profile": analysis_profile,
         "image_semantics_reviewed": bool(image_count == 0 or (vlm is not None and "image" in requested_vlm_views and scan_counts["image_vlm_reviewed_count"] == image_count and not errors)),
         "joint_semantics_reviewed": bool(image_count == 0 or (vlm is not None and "joint" in requested_vlm_views and scan_counts["joint_vlm_reviewed_count"] == image_count and not errors)),
-        "text_semantics_reviewed": bool(not any(text.strip() for text in text_by_path.values()) or (vlm is not None and "text" in requested_vlm_views and scan_counts["text_vlm_reviewed"] and not errors)),
-        "inventory_complete": not inventory.errors and final_inventory_complete,
+        "text_semantics_reviewed": bool(not has_text or (vlm is not None and "text" in requested_vlm_views and scan_counts["text_vlm_reviewed"] and not errors)),
+        "excluded_directories": inventory.excluded_directories,
+        "inventory_complete": not inventory.errors and not inventory.excluded_directories and final_inventory_complete,
         "post_scan_inventory_checked": True,
-        "text_modalities": ["text"],
-        "image_modalities": ["image_ocr"] + (["image_vlm"] if vlm else []),
-        "joint_modalities": ["text+image_vlm"] if vlm else [],
+        "text_modalities": (["text"] if use_static_text else []) + (["text_vlm"] if "text" in requested_vlm_views else []),
+        "image_modalities": (["image_ocr"] if use_ocr else []) + (["image_vlm"] if "image" in requested_vlm_views else []),
+        "joint_modalities": ["text+image_vlm"] if "joint" in requested_vlm_views else [],
     }
     return ScanReport(
         skill_path=str(root), skill_name=skill_name, decision=decision,

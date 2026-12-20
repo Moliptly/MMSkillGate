@@ -34,6 +34,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("skill_dir", help="Path to a skill directory containing SKILL.md")
     scan.add_argument("--output", "-o", help="Write the report to this path")
     scan.add_argument("--format", choices=("json", "sarif"), default="json", help="Report format (default: json)")
+    privacy = scan.add_mutually_exclusive_group()
+    privacy.add_argument("--redact", action="store_true", help="Export only decision, hash, rule IDs and limited coverage")
+    privacy.add_argument("--include-raw", action="store_true", help="Retain provider replies in private JSON reports")
     scan.add_argument("--manifest-out", help="Write a separate integrity snapshot to this path")
     scan.add_argument("--vlm", action="store_true", help="Enable the explicitly configured OpenAI-compatible VLM")
     scan.add_argument("--ocr-languages", default="eng+chi_sim", help="Tesseract language list; default: eng+chi_sim")
@@ -83,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "scan":
+            if args.include_raw and args.format != "json":
+                raise ValueError("--include-raw requires JSON output")
             vlm = None
             if args.vlm and ANALYSIS_PROFILES[args.analysis_profile]["vlm_views"]:
                 vlm = OpenAICompatibleVLM.from_env()
@@ -95,10 +100,24 @@ def main(argv: list[str] | None = None) -> int:
                 max_file_bytes=args.max_file_bytes, analysis_profile=args.analysis_profile,
                 max_text_chars=args.max_text_chars,
             )
-            payload = report_to_sarif(report) if args.format == "sarif" else report.to_dict()
-            _write_json(payload, args.output)
+            if args.format == "sarif":
+                payload = report_to_sarif(report, redact=args.redact)
+            else:
+                payload = report.to_dict(redact=args.redact, include_raw=args.include_raw)
+            if args.include_raw and args.output:
+                path = Path(args.output)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                    json.dump(payload, stream, ensure_ascii=False, indent=2)
+                    stream.write("\n")
+            else:
+                _write_json(payload, args.output)
             if args.manifest_out:
-                manifest = write_manifest(args.skill_dir, args.manifest_out, expected_root_hash=report.root_hash)
+                manifest = write_manifest(
+                    args.skill_dir, args.manifest_out, expected_root_hash=report.root_hash,
+                    max_files=args.max_files, max_file_bytes=args.max_file_bytes,
+                )
                 print(f"Integrity snapshot written: {args.manifest_out} ({manifest['root_hash']})", file=sys.stderr)
             return EXIT_CODES[report.decision]
         if args.command == "vlm-check":

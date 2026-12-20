@@ -8,7 +8,8 @@ from .models import Finding, ScanReport
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 
-def report_to_sarif(report: ScanReport) -> dict[str, Any]:
+def report_to_sarif(report: ScanReport, *, redact: bool = False) -> dict[str, Any]:
+    report = report.for_export(redact=redact)
     severity_to_level = {
         "CRITICAL": "error",
         "HIGH": "error",
@@ -34,6 +35,9 @@ def report_to_sarif(report: ScanReport) -> dict[str, Any]:
                 **finding.metadata,
             },
         }
+        if redact:
+            result["properties"] = {"severity": finding.severity, "category": finding.category,
+                                    "modality": finding.modality}
         if finding.file_path:
             physical: dict[str, Any] = {"artifactLocation": {"uri": quote(finding.file_path.replace("\\", "/"), safe="/.-_")}}
             if finding.line_number:
@@ -61,6 +65,7 @@ def report_to_sarif(report: ScanReport) -> dict[str, Any]:
                 "properties": {"decision": report.decision, "rootHash": report.root_hash, "coverage": report.coverage},
             }],
             "results": results,
-            "properties": {"skillName": report.skill_name, "rootHash": report.root_hash, "decision": report.decision},
+            "properties": {"rootHash": report.root_hash, "decision": report.decision,
+                           **({"redacted": True} if redact else {"skillName": report.skill_name})},
         }],
     }

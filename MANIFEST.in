@@ -36,6 +36,7 @@ include scripts/check_distribution.py
 include scripts/run_phase2_remote.sh
 recursive-include src/mmskillgate *.py
 include tests/test_*.py
-recursive-include tests/fixtures *.md *.png
+include tests/fixtures/*/SKILL.md
+include tests/fixtures/*/assets/*.png
 global-exclude *.py[cod]
 global-exclude __pycache__

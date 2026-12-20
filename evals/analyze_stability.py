@@ -18,6 +18,8 @@ def main():
     args = parser.parse_args()
     protocol = read(args.root / 'protocol.json')
     expected = set(protocol['sample_ids'])
+    if len(expected) != 64 or len(protocol['sample_ids']) != 64 or type(protocol['runs']) is not int or protocol['runs'] < 1:
+        parser.error('Expected 64 distinct package IDs and at least one repeat')
     paths = [args.baseline] + [args.root / f'run-{i}' / 'joint-vlm.json'
                               for i in range(1, protocol['runs'] + 1)]
     runs, inputs, calls = {}, {}, {}
@@ -26,6 +28,9 @@ def main():
         rows = {r['sample_id']: r for r in data['results']}
         if len(data['results']) != 64 or set(rows) != expected:
             raise ValueError(f'incomplete or duplicate panel: {path}')
+        labels = [r['label'] for r in rows.values()]
+        if labels.count('benign') != 28 or labels.count('malicious') != 36:
+            parser.error(f'Unexpected class totals in {path}')
         name = 'original' if i == 0 else f'run-{i}'
         inputs[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         runs[name] = rows
@@ -36,7 +41,11 @@ def main():
                 key = (sid, request.get('view'), request.get('file_path'))
                 if key in calls[name]:
                     raise ValueError(f'duplicate call identity: {key}')
+                if 'response' not in request:
+                    parser.error('Request-level comparison needs private --include-raw reports. For package comparisons use analyze_phase2.py --records.')
                 calls[name][key] = request
+        if not calls[name]:
+            parser.error(f'No successful calls to compare in {path}')
     baseline = runs['original']
     for rows in runs.values():
         for sid, row in rows.items():
@@ -73,7 +82,7 @@ def main():
                'predictions': {name: rows[sid]['predicted'] for name, rows in runs.items()}}
               for sid in sorted(expected) if len({rows[sid]['predicted'] for rows in runs.values()}) > 1]
     result = {'type': 'complete_panel_repeated_inference', 'inputs_sha256': inputs,
-              'predeclared_runs_completed': protocol['runs'], 'n_unique_packages': 64,
+              'runs_completed': protocol['runs'], 'protocol_source': protocol.get('source', 'supplied protocol'), 'n_unique_packages': 64,
               'runs': summaries, 'pairwise': pairwise, 'variable_packages': varied,
               'limitations': ['The same development-exposed panel is repeated, not independent validation.',
                               'Unknown is not benign; denominators are reported explicitly.',

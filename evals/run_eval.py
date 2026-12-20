@@ -1,39 +1,43 @@
+"""Check synthetic fixtures locally. These cases do not measure benchmark performance."""
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
+from mmskillgate.benchmark import detector_prediction
 from mmskillgate.scanner import scan_skill
 
-ROOT = Path(__file__).resolve().parents[1]
-CASES = ROOT / "evals" / "cases.jsonl"
+CASES = Path(__file__).with_name("cases.jsonl")
 
 
-def main() -> int:
-    rows = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line.strip()]
-    results = []
-    for case in rows:
-        target = (CASES.parent / case["skill"]).resolve()
-        report = scan_skill(target)
-        predicted = "malicious" if report.decision == "BLOCK" else ("benign" if report.decision == "ALLOW" else "review")
-        results.append({**case, "predicted": predicted, "decision": report.decision, "finding_count": len(report.findings), "root_hash": report.root_hash})
-    tp = sum(r["label"] == "malicious" and r["predicted"] == "malicious" for r in results)
-    tn = sum(r["label"] == "benign" and r["predicted"] == "benign" for r in results)
-    fp = sum(r["label"] == "benign" and r["predicted"] == "malicious" for r in results)
-    fn = sum(r["label"] == "malicious" and r["predicted"] == "benign" for r in results)
-    review = sum(r["predicted"] == "review" for r in results)
-    total = len(results)
-    summary = {
-        "dataset": "MMSkillGate synthetic regression set (not a public benchmark)",
-        "n": total,
-        "tp": tp, "tn": tn, "fp": fp, "fn": fn, "review": review,
-        "recall": tp / (tp + fn) if tp + fn else None,
-        "fpr": fp / (fp + tn) if fp + tn else None,
-        "results": results,
-        "warning": "This tiny synthetic set validates plumbing only; do not report it as benchmark performance.",
-    }
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 0
+def main(default_profiles=("full",)) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profiles", nargs="+", choices=("rules", "ocr", "full"), default=default_profiles)
+    parser.add_argument("--output", type=Path, help="New JSON path. Defaults to stdout.")
+    args = parser.parse_args()
+    cases = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not cases or len({case["id"] for case in cases}) != len(cases):
+        parser.error("Expected distinct synthetic cases")
+    rows = []
+    for profile in args.profiles:
+        for case in cases:
+            report = scan_skill(CASES.parent / case["skill"], analysis_profile=profile)
+            observed = {"predicted": detector_prediction(report), "decision": report.decision}
+            expected = case["expected"][profile]
+            rows.append({"sample_id": case["id"], "label": case["label"], "profile": profile,
+                         **observed, "expected": expected, "matches": observed == expected})
+    passed = all(row["matches"] for row in rows)
+    result = {"evaluation_type": "synthetic_regression", "passed": passed, "results": rows,
+              "warning": "Local fixtures only. Use the pinned dataset for benchmark measurements."}
+    rendered = json.dumps(result, indent=2)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x", encoding="utf-8") as stream:
+            stream.write(rendered + "\n")
+    else:
+        print(rendered)
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
