@@ -1,4 +1,4 @@
-# MMSkillGate
+# MMSkillGate: A Multimodal Security Gate for AI Agent Skills
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
 

@@ -1,4 +1,4 @@
-# MMSkillGate
+# MMSkillGate：面向 AI Agent Skills 的多模态安全门禁
 
 [![tests](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml/badge.svg)](https://github.com/Moliptly/MMSkillGate/actions/workflows/tests.yml)
 
