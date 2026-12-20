@@ -20,6 +20,28 @@ Joint analysis processes one image with the available text at a time. The rule-b
 
 The default local scan does not send content to a model. Reports, snapshots and logs can contain sensitive names or text. Review the [report options](VLM_SETUP.md#report-handling) before sharing.
 
+## Verify a reviewed Skill
+
+From a source checkout, scan the example and save a snapshot outside the Skill directory. Use fresh output paths for each review. Inspect the report before trusting a snapshot, since even a blocked scan can produce one.
+
+```bash
+mmskillgate scan tests/fixtures/benign-skill --manifest-out .agent-work/demo/skill.json
+mmskillgate verify tests/fixtures/benign-skill --manifest .agent-work/demo/skill.json
+```
+
+For an Ed25519 signature, install `python -m pip install ".[signing]"`. Set `MMSKILLGATE_SIGNING_KEY_PASSPHRASE` to a nonempty secret before key generation and signing to encrypt the private key. The example uses a demo key pair. In deployment, keep the private key with the signer and provision the trusted public key independently of the Skill.
+
+```bash
+mmskillgate keygen --private-key .agent-work/demo/private.pem \
+  --public-key .agent-work/demo/public.pem
+mmskillgate sign --manifest .agent-work/demo/skill.json \
+  --private-key .agent-work/demo/private.pem -o .agent-work/demo/signed.json
+mmskillgate verify tests/fixtures/benign-skill \
+  --manifest .agent-work/demo/signed.json --public-key .agent-work/demo/public.pem
+```
+
+Verification checks whether the package matches the trusted snapshot. The application still decides whether to load it.
+
 ## Application responsibilities
 
 - Approve the endpoints that may receive package text and images.
